@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block seccion %}Usuarios y permisos{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Usuarios y permisos</h1>
+  </div>
+</div>
+
+<details class="jass-panel" {{ 'open' if editar }}>
+  <summary>{{ 'Editar usuario ' ~ editar.correo if editar else 'Nuevo usuario' }}</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('usuario_guardar') }}" class="jass-form-grid" data-una-vez>
+      <input type="hidden" name="id_usuario" value="{{ editar.id_usuario if editar else '' }}">
+      <div class="span-2">
+        <label class="form-label" for="nombre_usuario">Nombre</label>
+        <input class="form-control" id="nombre_usuario" name="nombre" maxlength="100" value="{{ editar.nombre if editar else '' }}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="correo_usuario">Correo</label>
+        <input class="form-control" id="correo_usuario" name="correo" type="email" maxlength="150" value="{{ editar.correo if editar else '' }}" required>
+      </div>
+      <div>
+        <label class="form-label" for="id_perfil">Perfil</label>
+        <select class="form-select" id="id_perfil" name="id_perfil" required>
+          {% for numero, nombre_perfil in perfiles.items() %}
+          <option value="{{ numero }}" {{ 'selected' if editar and editar.id_perfil == numero }}>{{ nombre_perfil }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="clave_usuario">Contraseña {{ '(dejar vacío para conservar)' if editar else '' }}</label>
+        <input class="form-control" id="clave_usuario" name="clave" type="password" minlength="8" {{ '' if editar else 'required' }} autocomplete="new-password">
+      </div>
+      <div>
+        <label class="form-label">Estado</label>
+        <label class="form-check">
+          <input class="form-check-input" type="checkbox" name="activo" value="1" {{ 'checked' if not editar or editar.activo }}>
+          <span class="form-check-label">Activo</span>
+        </label>
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar usuario' }}</button></div>
+    </form>
+  </div>
+</details>
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>Nombre</th><th>Correo</th><th>Perfil</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for item in usuarios %}
+        <tr>
+          <td><strong>{{ item.nombre }}</strong>{% if item.id_usuario == usuario.id_usuario %} <span class="badge bg-blue-lt">Usted</span>{% endif %}</td>
+          <td>{{ item.correo }}</td>
+          <td><span class="badge bg-secondary-lt">{{ item.perfil }}</span></td>
+          <td><span class="badge {{ 'bg-green-lt' if item.activo else 'bg-secondary-lt' }}">{{ 'Activo' if item.activo else 'Inactivo' }}</span></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('usuarios', editar=item.id_usuario) }}">Editar</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="jass-empty">No hay usuarios registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

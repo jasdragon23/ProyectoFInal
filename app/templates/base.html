@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>{% block titulo %}Tablero{% endblock %} · Sistema de Mantenimiento</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/tabler.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/jass.css') }}">
+  <script>
+    window.addEventListener("pageshow", function (evento) {
+      var navegacion = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (evento.persisted || (navegacion && navegacion.type === "back_forward")) {
+        document.documentElement.classList.add("jass-oculto");
+        window.location.reload();
+      }
+    });
+  </script>
+</head>
+<body class="{% if usuario %}jass-app{% else %}jass-public{% endif %}" {% if not usuario %}data-publica="1"{% endif %}>
+{% if usuario %}
+<div class="jass-shell">
+  <header class="jass-top">
+    <div class="jass-user">
+      <span class="jass-id-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span>{{ perfiles[usuario.id_perfil] }}{% if usuario.codigo %} · {{ usuario.codigo }}{% endif %}</span>
+      </span>
+      <a class="btn btn-sm jass-logout" href="{{ url_for('logout') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </a>
+    </div>
+  </header>
+
+  <nav class="jass-menu" aria-label="Menú principal">
+    {% if usuario.id_perfil == 3 %}
+    <a class="jass-menu-btn {{ 'active' if request.endpoint in ('ordenes','orden_detalle','registrar_reparacion') }}" href="{{ url_for('ordenes') }}">Mis órdenes</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'reportar_falla' }}" href="{{ url_for('reportar_falla') }}">Reportar falla</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'repuestos' }}" href="{{ url_for('repuestos') }}">Repuestos</a>
+    {% else %}
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'tablero' }}" href="{{ url_for('tablero') }}">Tablero</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint in ('ordenes','orden_detalle') }}" href="{{ url_for('ordenes') }}">Órdenes</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint in ('equipos','equipo_detalle') }}" href="{{ url_for('equipos') }}">Equipos</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'tecnicos' }}" href="{{ url_for('tecnicos') }}">Técnicos</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'repuestos' }}" href="{{ url_for('repuestos') }}">Repuestos</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'areas' }}" href="{{ url_for('areas') }}">Áreas</a>
+    {% endif %}
+    {% if usuario.id_perfil in (1, 2) %}
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'reportes' }}" href="{{ url_for('reportes') }}">Reportes</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'auditoria' }}" href="{{ url_for('auditoria') }}">Auditoría</a>
+    {% endif %}
+    {% if usuario.id_perfil == 1 %}
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'usuarios' }}" href="{{ url_for('usuarios') }}">Usuarios</a>
+    <a class="jass-menu-btn {{ 'active' if request.endpoint == 'base_datos' }}" href="{{ url_for('base_datos') }}">Base de datos</a>
+    {% endif %}
+  </nav>
+
+  <main class="jass-content">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        <div class="jass-flashes">
+          {% for categoria, mensaje in mensajes %}
+          <div class="alert alert-{{ categoria }}" role="alert">
+            <div>{{ mensaje }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="jass-public-main">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+      <div class="jass-flashes">
+        {% for categoria, mensaje in mensajes %}
+        <div class="alert alert-{{ categoria }}" role="alert">
+          <div>{{ mensaje }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block publico %}{% endblock %}
+</main>
+{% endif %}
+<script src="{{ url_for('static', filename='vendor/tabler.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jass.js') }}"></script>
+</body>
+</html>

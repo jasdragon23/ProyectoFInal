@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar reparación{% endblock %}
+{% block seccion %}Registrar reparación{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Registrar reparación</h1>
+    <p>Orden {{ orden.folio }} · {{ orden.codigo_equipo }} {{ orden.nombre_equipo }}</p>
+  </div>
+  <div class="jass-toolbar">
+    <a class="btn btn-outline-secondary" href="{{ url_for('ordenes') }}">Volver a mis órdenes</a>
+  </div>
+</div>
+
+<div class="jass-card">
+  <div class="card-body">
+    <p class="mb-3"><strong>Falla reportada:</strong> {{ orden.area }}: {{ orden.descripcion_falla }}</p>
+
+    <form method="post" action="{{ url_for('registrar_reparacion', id_orden=orden.id_orden) }}" data-una-vez>
+      <div class="mb-3">
+        <label class="form-label" for="diagnostico">¿Qué tenía el equipo?</label>
+        <textarea class="form-control" id="diagnostico" name="diagnostico" rows="3" maxlength="4000" required placeholder="Ejemplo: el rodamiento estaba roto"></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="nota">Notas (opcional)</label>
+        <textarea class="form-control" id="nota" name="nota" rows="3" maxlength="4000" placeholder="Ejemplo: revisar otra vez en un mes"></textarea>
+        <div class="jass-muted mt-1">Estos dos textos se guardan cifrados.</div>
+      </div>
+
+      <h2 class="jass-repair-title">Piezas que usaste (opcional)</h2>
+      <div class="jass-muted mb-2">Se descuentan solo si cierras la orden al guardar. Si alguna pieza no alcanza, no se guarda nada y la existencia no cambia.</div>
+      <div class="jass-repair-head"><span>Repuesto</span><span>Cuántas</span></div>
+      {% for _ in range(3) %}
+      <div class="jass-repair-row">
+        <select class="form-select" name="repuesto_id" aria-label="Repuesto {{ loop.index }}">
+          <option value="">— Ninguna —</option>
+          {% for repuesto in repuestos %}
+          <option value="{{ repuesto.id_repuesto }}">{{ repuesto.clave }} · {{ repuesto.nombre }} (hay {{ repuesto.existencia }})</option>
+          {% endfor %}
+        </select>
+        <input class="form-control" type="number" name="cantidad" value="1" min="0" step="1" aria-label="Cantidad {{ loop.index }}">
+      </div>
+      {% endfor %}
+
+      <div class="jass-check-ok mt-5">
+        <input class="form-check-input mt-1" type="checkbox" id="cerrar" name="cerrar" value="1">
+        <label for="cerrar">
+          <strong>Hecho</strong>
+          <span class="d-block jass-muted">Cerrar orden</span>
+        </label>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-primary" type="submit">Guardar reparación</button>
+        <a class="btn btn-outline-secondary ms-2" href="{{ url_for('ordenes') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

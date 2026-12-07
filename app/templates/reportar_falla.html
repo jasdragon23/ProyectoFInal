@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Reportar falla{% endblock %}
+{% block seccion %}Reportar falla{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Reportar falla</h1>
+    <p>Avisar que un equipo falló. Quedará Abierta para que el supervisor la asigne.</p>
+  </div>
+  <div class="jass-toolbar">
+    <a class="btn btn-outline-secondary" href="{{ url_for('tablero') }}">Volver al inicio</a>
+  </div>
+</div>
+
+<div class="jass-card">
+  <div class="card-body">
+    {% if equipos %}
+    <form method="post" action="{{ url_for('reportar_falla') }}" data-una-vez>
+      <div class="row g-3 mb-3">
+        <div class="col-md-7">
+          <label class="form-label" for="id_equipo">¿Qué equipo falló?</label>
+          <select class="form-select" id="id_equipo" name="id_equipo" required>
+            <option value="">Seleccione un equipo</option>
+            {% for equipo in equipos %}
+            <option value="{{ equipo.id_equipo }}">{{ equipo.codigo }} · {{ equipo.nombre }} ({{ equipo.area }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="prioridad">Prioridad</label>
+          <select class="form-select" id="prioridad" name="prioridad" required>
+            <option value="2" selected>Media</option>
+            <option value="1">Baja</option>
+            <option value="3">Alta</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="descripcion">¿Qué pasó?</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="3" maxlength="500" required placeholder="Ejemplo: la banda se detuvo y hace un ruido fuerte."></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Reportar falla</button>
+      <a class="btn btn-outline-secondary ms-2" href="{{ url_for('tablero') }}">Cancelar</a>
+    </form>
+    {% else %}
+    <div class="jass-empty">Todos los equipos ya tienen una orden activa. Avísale al supervisor.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+@startuml Clases
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #206BC4
+  ArrowColor #12233F
+  HeaderBackgroundColor #EEF4FF
+}
+hide circle
+hide empty members
+
+class Area {
+  +IdArea : int
+  +Nombre : nvarchar(80)
+}
+
+class Equipo {
+  +IdEquipo : int
+  +Codigo : varchar(20)
+  +Nombre : nvarchar(100)
+  +Estado : varchar(20)
+  +Ubicacion : nvarchar(100)
+}
+
+class Tecnico {
+  +IdTecnico : int
+  +Nombre : nvarchar(100)
+  +Correo : varchar(150)
+  +Especialidad : nvarchar(80)
+  +Activo : bit
+}
+
+class Usuario {
+  +IdUsuario : int
+  +Nombre : nvarchar(100)
+  +Correo : varchar(150)
+  +ClaveHash : varchar(255)
+  +IdPerfil : tinyint
+  +Activo : bit
+}
+
+class Orden {
+  +IdOrden : int
+  +Folio : varchar(20)
+  +Apertura : datetime2
+  +Estado : varchar(15)
+  +Prioridad : tinyint
+  +DescripcionFalla : nvarchar(500)
+  +FechaCierre : datetime2
+}
+
+class Intervencion {
+  +IdIntervencion : int
+  +Fecha : datetime2
+}
+
+class IntervencionNota {
+  +IdIntervencion : int
+  +Diagnostico : varbinary(max)
+  +NotaTecnica : varbinary(max)
+  +RegistradoEl : datetime2
+}
+
+class Repuesto {
+  +IdRepuesto : int
+  +Clave : varchar(30)
+  +Nombre : nvarchar(100)
+  +Existencia : int
+  +StockMinimo : int
+}
+
+class Consumo {
+  +IdConsumo : int
+  +Cantidad : int
+}
+
+class Auditoria {
+  +IdAuditoria : int
+  +IdRegistro : int
+  +Operacion : varchar(10)
+  +Fecha : datetime2
+  +Usuario : nvarchar(100)
+  +ValoresAnteriores : nvarchar(max)
+  +ValoresNuevos : nvarchar(max)
+}
+
+class ErrorSistema {
+  +IdError : int
+  +Procedimiento : nvarchar(200)
+  +Codigo : int
+  +Mensaje : nvarchar(4000)
+  +Usuario : nvarchar(100)
+  +IdOrden : int
+  +Fecha : datetime2
+}
+
+Area "1" -- "0..*" Equipo : agrupa
+Equipo "1" -- "0..*" Orden : recibe
+Tecnico "1" -- "0..*" Orden : atiende
+Tecnico "1" -- "0..*" Intervencion : ejecuta
+Tecnico "0..1" -- "0..*" Usuario : identifica
+Orden "1" -- "0..*" Intervencion : documenta
+Intervencion "1" -- "1" IntervencionNota : cifra
+Intervencion "1" -- "0..*" Consumo : utiliza
+Repuesto "1" -- "0..*" Consumo : descuenta
+Orden .. Auditoria : audita
+Intervencion .. Auditoria : audita
+Repuesto .. Auditoria : audita
+Orden .. ErrorSistema : registra
+
+note right of IntervencionNota
+  Fragmentación vertical:
+  las notas cifradas viven en una
+  tabla separada con DENY SELECT
+  para el rol de la aplicación.
+end note
+@enduml

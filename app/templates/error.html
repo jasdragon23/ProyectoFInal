@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}{{ codigo }}{% endblock %}
+{% block seccion %}Error {{ codigo }}{% endblock %}
+
+{% block publico %}
+{% include "error_cuerpo.html" %}
+{% endblock %}
+
+{% block contenido %}
+{% include "error_cuerpo.html" %}
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block titulo %}Órdenes{% endblock %}
+{% block seccion %}Órdenes de trabajo{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Órdenes de trabajo</h1>
+  </div>
+  {% if usuario.id_perfil in (1, 2) %}
+  <div class="jass-toolbar">
+    <button class="btn btn-lg btn-primary" type="button" data-toggle-panel="nueva-orden">+ Nueva orden</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if usuario.id_perfil in (1, 2) %}
+<div id="nueva-orden" class="jass-panel" hidden>
+  <div class="jass-panel-body">
+    {% if equipos %}
+    <form method="post" action="{{ url_for('orden_nueva') }}" class="jass-form-grid" data-una-vez>
+      <div class="span-2">
+        <label class="form-label" for="id_equipo">Equipo con falla</label>
+        <select class="form-select" id="id_equipo" name="id_equipo" required>
+          <option value="">Seleccione un equipo</option>
+          {% for equipo in equipos %}
+          <option value="{{ equipo.id_equipo }}">{{ equipo.codigo }} · {{ equipo.nombre }} ({{ equipo.area }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="prioridad">Prioridad</label>
+        <select class="form-select" id="prioridad" name="prioridad" required>
+          <option value="2" selected>Media</option>
+          <option value="1">Baja</option>
+          <option value="3">Alta</option>
+        </select>
+      </div>
+      <div>
+        <button class="btn btn-primary w-100" type="submit">Abrir orden</button>
+      </div>
+      <div class="span-4">
+        <label class="form-label" for="descripcion">Descripción de la falla</label>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="2" maxlength="500" required placeholder="Qué falla, desde cuándo y qué se observó."></textarea>
+      </div>
+    </form>
+    {% else %}
+    <div class="jass-empty">Todos los equipos tienen una orden activa. Cierre una orden para abrir otra.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="jass-filter-bar" role="group" aria-label="Filtrar por estado">
+  <a class="btn btn-lg {{ 'btn-primary' if filtros.estado == 'Abierta' else 'btn-outline-secondary' }}" href="{{ url_for('ordenes', estado='Abierta') }}">Sin asignar ({{ conteos.Abierta }})</a>
+  <a class="btn btn-lg {{ 'btn-primary' if filtros.estado == 'Asignada' else 'btn-outline-secondary' }}" href="{{ url_for('ordenes', estado='Asignada') }}">Asignada ({{ conteos.Asignada }})</a>
+  <a class="btn btn-lg {{ 'btn-primary' if filtros.estado == 'Cerrada' else 'btn-outline-secondary' }}" href="{{ url_for('ordenes', estado='Cerrada') }}">Cerradas ({{ conteos.Cerrada }})</a>
+  <a class="btn btn-lg {{ 'btn-primary' if not filtros.estado else 'btn-outline-secondary' }}" href="{{ url_for('ordenes') }}">Todas ({{ conteos.total }})</a>
+</div>
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead>
+        <tr>
+          <th>Folio</th><th>Equipo</th><th>Falla</th><th>Prioridad</th><th>Estado</th>
+          <th>Técnico</th><th>Apertura</th><th>Días</th><th>Asignar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for orden in ordenes %}
+        <tr>
+          <td><a href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}"><strong>{{ orden.folio }}</strong></a></td>
+          <td>{{ orden.codigo_equipo }}<div class="small">{{ orden.nombre_equipo }} · {{ orden.area }}</div></td>
+          <td>{{ orden.descripcion_falla|recorte(45) }}</td>
+          <td><span class="badge {{ orden.prioridad|prioridad_clase }}">{{ orden.prioridad_texto }}</span></td>
+          <td><span class="badge {{ orden.estado|estado_clase }}">{{ orden.estado }}</span></td>
+          <td>{{ orden.tecnico }}</td>
+          <td>{{ orden.apertura|fecha }}</td>
+          <td>{{ orden.dias }}</td>
+          <td>
+            {% if orden.estado == 'Abierta' %}
+            <form method="post" action="{{ url_for('orden_asignar', id_orden=orden.id_orden) }}" class="jass-assign-form">
+              <input type="hidden" name="origen" value="lista">
+              <select class="form-select form-select-sm jass-assign-select" name="id_tecnico" required aria-label="Técnico para la orden {{ orden.folio }}">
+                <option value="">Selecciona un técnico...</option>
+                {% for tecnico in tecnicos %}
+                <option value="{{ tecnico.id_tecnico }}">{{ tecnico.codigo }} · {{ tecnico.nombre }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit">Asignar</button>
+            </form>
+            {% else %}
+            <span class="jass-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="jass-empty">No hay órdenes con este estado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

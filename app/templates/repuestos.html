@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titulo %}Repuestos{% endblock %}
+{% block seccion %}Repuestos{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Repuestos</h1>
+    <p>Piezas en almacén y cuántas hay de cada una. Esto solo lo mueve el administrador o el supervisor.</p>
+  </div>
+</div>
+
+{% if usuario.id_perfil == 1 %}
+<details class="jass-panel" {{ 'open' if editar }}>
+  <summary>{{ 'Editar repuesto ' ~ editar.clave if editar else 'Nuevo repuesto' }}</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('repuesto_guardar') }}" class="jass-form-grid" data-una-vez>
+      <input type="hidden" name="id_repuesto" value="{{ editar.id_repuesto if editar else '' }}">
+      <div>
+        <label class="form-label" for="clave">Clave</label>
+        <input class="form-control" id="clave" name="clave" maxlength="30" value="{{ editar.clave if editar else '' }}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="nombre_repuesto">Nombre</label>
+        <input class="form-control" id="nombre_repuesto" name="nombre" maxlength="100" value="{{ editar.nombre if editar else '' }}" required>
+      </div>
+      <div>
+        <label class="form-label" for="existencia">Existencia</label>
+        <input class="form-control" id="existencia" name="existencia" type="number" min="0" step="1" value="{{ editar.existencia if editar else 0 }}" required>
+      </div>
+      <div>
+        <label class="form-label" for="stock_minimo">Stock mínimo</label>
+        <input class="form-control" id="stock_minimo" name="stock_minimo" type="number" min="0" step="1" value="{{ editar.stock_minimo if editar else 5 }}" required>
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar repuesto' }}</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>Clave</th><th>Repuesto</th><th>Existencia</th><th>Stock mínimo</th><th>Consumido histórico</th><th>Estado</th><th>Agregar o quitar piezas</th></tr></thead>
+      <tbody>
+        {% for repuesto in repuestos %}
+        <tr>
+          <td><strong>{{ repuesto.clave }}</strong></td>
+          <td>{{ repuesto.nombre }}</td>
+          <td>{{ repuesto.existencia }}</td>
+          <td>{{ repuesto.stock_minimo }}</td>
+          <td>{{ repuesto.consumido }}</td>
+          <td><span class="badge {{ repuesto.estado_stock|estado_clase }}">{{ repuesto.estado_stock }}</span></td>
+          <td>
+            {% if usuario.id_perfil in (1, 2) %}
+            <form method="post" action="{{ url_for('repuesto_ajustar', id_repuesto=repuesto.id_repuesto) }}" class="jass-stock-form">
+              <input type="hidden" name="q" value="{{ q }}">
+              <input class="form-control jass-stock-cant" type="number" name="cantidad" value="1" min="1" step="1" required aria-label="Cantidad para {{ repuesto.clave }}">
+              <button class="btn btn-success btn-sm" type="submit" name="accion" value="agregar">Agregar</button>
+              <button class="btn btn-secondary btn-sm" type="submit" name="accion" value="quitar">Quitar</button>
+            </form>
+            {% else %}
+            <span class="jass-muted">Solo el administrador o el supervisor ajustan existencias</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="jass-empty">No hay repuestos que coincidan con la búsqueda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+<div class="card jass-empty-card">
+  <div class="card-body text-center py-5">
+    <div class="jass-error-code">{{ codigo }}</div>
+    <h1 class="h2 mt-2">{{ titulo }}</h1>
+    <p class="text-secondary">{{ detalle }}</p>
+    <div class="mt-4">
+      {% if usuario %}
+      <a class="btn btn-primary" href="{{ url_for('tablero') }}">Volver al tablero</a>
+      {% else %}
+      <a class="btn btn-primary" href="{{ url_for('login') }}">Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </div>
+</div>

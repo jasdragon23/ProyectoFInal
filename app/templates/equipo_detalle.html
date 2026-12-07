@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ equipo.codigo }}{% endblock %}
+{% block seccion %}Equipo {{ equipo.codigo }}{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>{{ equipo.codigo }} · {{ equipo.nombre }}</h1>
+  </div>
+  <div class="jass-toolbar">
+    <a class="btn btn-outline-secondary" href="{{ url_for('equipos') }}">Volver a equipos</a>
+    <span class="badge bg-secondary-lt align-self-center">{{ equipo.area }}</span>
+    <span class="badge bg-secondary-lt align-self-center">{{ equipo.ubicacion or 'Sin ubicación' }}</span>
+    <span class="badge {{ equipo.estado|estado_clase }} align-self-center">{{ equipo.estado }}</span>
+  </div>
+</div>
+
+<div class="jass-stats mb-3" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+  <div class="jass-stat"><div class="label">Órdenes totales</div><div class="value">{{ equipo.total_ordenes }}</div></div>
+  <div class="jass-stat accent"><div class="label">Activas</div><div class="value">{{ equipo.ordenes_abiertas }}</div></div>
+  <div class="jass-stat ok"><div class="label">Cerradas</div><div class="value">{{ equipo.ordenes_cerradas }}</div></div>
+  <div class="jass-stat warn"><div class="label">Última falla</div><div class="value" style="font-size:16px;">{{ equipo.ultima_falla|fecha }}</div></div>
+</div>
+
+<div class="jass-card">
+  <div class="card-header"><h2>Historial de órdenes</h2></div>
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>Folio</th><th>Estado</th><th>Prioridad</th><th>Técnico</th><th>Falla</th><th>Apertura</th><th>Cierre</th><th></th></tr></thead>
+      <tbody>
+        {% for orden in historial %}
+        <tr>
+          <td><strong>{{ orden.folio }}</strong></td>
+          <td><span class="badge {{ orden.estado|estado_clase }}">{{ orden.estado }}</span></td>
+          <td><span class="badge {{ orden.prioridad|prioridad_clase }}">{{ orden.prioridad_texto }}</span></td>
+          <td>{{ orden.tecnico }}</td>
+          <td>{{ orden.descripcion_falla|recorte(50) }}</td>
+          <td>{{ orden.apertura|fecha }}</td>
+          <td>{{ orden.fecha_cierre|fecha }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}">Abrir</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="jass-empty">Este equipo no tiene órdenes registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

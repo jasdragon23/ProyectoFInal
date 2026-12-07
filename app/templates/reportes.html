@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block seccion %}Reportes{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Reportes de mantenimiento</h1>
+  </div>
+</div>
+
+<div class="jass-chart-grid">
+  <div class="jass-card">
+    <div class="card-header"><h2>Órdenes por área</h2></div>
+    <div class="card-body">
+      {% if pastel.segmentos %}
+      <div class="jass-chart-pie">
+        <svg viewBox="0 0 200 200" role="img" aria-label="Distribución de órdenes por área">
+          <circle cx="100" cy="100" r="70" fill="none" stroke="#eef1f4" stroke-width="34"></circle>
+          {% for segmento in pastel.segmentos %}
+          <circle cx="100" cy="100" r="70" fill="none" stroke="{{ segmento.color }}" stroke-width="34"
+                  stroke-dasharray="{{ segmento.largo }} {{ segmento.resto }}" stroke-dashoffset="{{ segmento.desfase }}"
+                  transform="rotate(-90 100 100)"></circle>
+          {% endfor %}
+          <text x="100" y="98" text-anchor="middle" class="jass-chart-total">{{ pastel.total }}</text>
+          <text x="100" y="118" text-anchor="middle" class="jass-chart-caption">órdenes</text>
+        </svg>
+        <ul class="jass-legend">
+          {% for segmento in pastel.segmentos %}
+          <li><span class="jass-swatch" style="background: {{ segmento.color }}"></span>{{ segmento.etiqueta }} · {{ segmento.valor }} <span class="jass-muted">({{ segmento.porcentaje }}%)</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}
+      <p class="jass-empty">Sin datos para graficar.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="jass-card">
+    <div class="card-header"><h2>Cierres por área y mes</h2></div>
+    <div class="card-body">
+      {% if linea.total %}
+      <svg class="jass-line-chart" viewBox="0 0 {{ linea.ancho }} {{ linea.alto }}" role="img" aria-label="Cierres por área y mes">
+        <text x="10" y="{{ linea.alto / 2 }}" transform="rotate(-90 10 {{ linea.alto / 2 }})" text-anchor="middle" class="jass-axis-text">{{ linea.titulo_y }}</text>
+        {% for marca in linea.marcas %}
+        <line x1="{{ linea.izquierda }}" y1="{{ marca.y }}" x2="{{ linea.ancho - linea.derecha }}" y2="{{ marca.y }}" class="jass-grid-line"></line>
+        <text x="{{ linea.izquierda - 8 }}" y="{{ marca.y + 3 }}" text-anchor="end" class="jass-axis-text">{{ marca.valor }}</text>
+        {% endfor %}
+        {% for etiqueta in linea.etiquetas %}
+        <text x="{{ etiqueta.x }}" y="{{ linea.alto - 10 }}" text-anchor="middle" class="jass-axis-text">{{ etiqueta.texto }}</text>
+        {% endfor %}
+        {% for serie in linea.lineas %}
+        <polyline points="{{ serie.polilinea }}" fill="none" stroke="{{ serie.color }}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+        {% for punto in serie.puntos %}
+        <circle cx="{{ punto.x }}" cy="{{ punto.y }}" r="3" fill="{{ serie.color }}"><title>{{ serie.nombre }}: {{ punto.valor }}</title></circle>
+        {% endfor %}
+        {% endfor %}
+      </svg>
+      <ul class="jass-legend jass-legend-row">
+        {% for serie in linea.lineas %}
+        <li><span class="jass-swatch" style="background: {{ serie.color }}"></span>{{ serie.nombre }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="jass-empty">Todavía no hay cierres para graficar.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="jass-card h-100">
+      <div class="card-header"><h2>Fallas por área</h2></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>Área</th><th>Total</th><th>Abiertas</th><th>Asignadas</th><th>Cerradas</th><th>Equipos</th><th>Prom. días</th></tr></thead>
+          <tbody>
+            {% for fila in fallas %}
+            <tr>
+              <td><strong>{{ fila.area }}</strong></td>
+              <td>{{ fila.total_ordenes }}</td>
+              <td>{{ fila.abiertas }}</td>
+              <td>{{ fila.asignadas }}</td>
+              <td>{{ fila.cerradas }}</td>
+              <td>{{ fila.equipos }}</td>
+              <td>{{ fila.promedio_dias }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="jass-empty">Sin datos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="jass-card h-100">
+      <div class="card-header"><h2>Cierres por área y mes</h2></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>Mes</th><th>Eléctrica</th><th>Mecánica</th><th>Instrum.</th><th>Serv. Aux.</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for fila in cierres %}
+            <tr>
+              <td><strong>{{ fila.mes }}</strong></td>
+              <td>{{ fila.electrica }}</td>
+              <td>{{ fila.mecanica }}</td>
+              <td>{{ fila.instrumentacion }}</td>
+              <td>{{ fila.servicios_auxiliares }}</td>
+              <td>{{ fila.total }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="jass-empty">Todavía no hay órdenes cerradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-7">
+    <div class="jass-card h-100">
+      <div class="card-header"><h2>Ranking de equipos por fallas</h2></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>#</th><th>Código</th><th>Equipo</th><th>Área</th><th>Fallas</th><th>Última falla</th></tr></thead>
+          <tbody>
+            {% for fila in ranking %}
+            <tr>
+              <td><strong>{{ fila.posicion }}</strong></td>
+              <td>{{ fila.codigo }}</td>
+              <td>{{ fila.nombre }}</td>
+              <td>{{ fila.area }}</td>
+              <td>{{ fila.total_fallas }}</td>
+              <td>{{ fila.ultima_falla|fecha }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="jass-empty">Sin datos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="jass-card h-100">
+      <div class="card-header"><h2>Equipos recurrentes (90 días)</h2></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>Código</th><th>Equipo</th><th>Área</th><th>Fallas</th><th>Última</th></tr></thead>
+          <tbody>
+            {% for fila in recurrentes %}
+            <tr>
+              <td><strong>{{ fila.codigo }}</strong></td>
+              <td>{{ fila.nombre }}</td>
+              <td>{{ fila.area }}</td>
+              <td>{{ fila.fallas }}</td>
+              <td>{{ fila.ultima_falla|fecha }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="jass-empty">Ningún equipo alcanzó dos fallas en 90 días.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

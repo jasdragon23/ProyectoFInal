@@ -1,0 +1,569 @@
+:root {
+  --jass-ink: #dce3ea;
+  --jass-ink-soft: #b9c4cf;
+  --jass-bg: #0b0e12;
+  --jass-surface: #14191f;
+  --jass-surface-2: #1a2028;
+  --jass-line: #262e37;
+  --jass-accent: #4da3b8;
+  --jass-copper: #c3a06a;
+  --jass-muted: #8a95a1;
+}
+
+html { background: var(--jass-bg); }
+html.jass-oculto body { visibility: hidden; }
+
+body {
+  background: var(--jass-bg);
+  color: var(--jass-ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+a { color: var(--jass-accent); }
+.text-secondary { color: var(--jass-muted) !important; }
+code { color: #d8a9c2; }
+
+/* Recuadros claros: texto oscuro para que se lea bien */
+[class*="bg-"][class*="-lt"], .bg-white { color: #16202a !important; }
+option, optgroup { color: #16202a; background: #ffffff; }
+
+/* ============ Estructura principal ============ */
+
+.jass-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.jass-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  background: rgba(11, 14, 18, .96);
+  border-bottom: 1px solid var(--jass-line);
+}
+
+.jass-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+
+.jass-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--jass-copper);
+  color: #12161a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1;
+  text-align: center;
+  font-size: 22px;
+  flex: 0 0 38px;
+}
+.jass-logo-lg { width: 56px; height: 56px; border-radius: 12px; font-size: 36px; }
+
+.jass-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.jass-brand-text strong { color: #f2f5f8; font-size: 14px; font-weight: 650; }
+.jass-brand-text small { color: var(--jass-muted); font-size: 11px; letter-spacing: .03em; }
+
+.jass-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 24px 4px;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.jass-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--jass-line);
+  background: #14191f;
+  color: #c3cdd7;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.jass-menu-btn:hover { background: #1d242c; color: #fff; border-color: #37424e; }
+.jass-menu-btn.active { background: var(--jass-copper); border-color: var(--jass-copper); color: #15191d; }
+
+.jass-content {
+  padding: 16px 24px 8px;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1 1 auto;
+}
+
+.jass-foot { padding: 10px 24px 18px; color: #5f6b77; font-size: 12px; text-align: center; }
+
+/* ============ Usuario ============ */
+
+.jass-user { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.jass-avatar { background: #232b34; color: #dbe4ed; font-weight: 700; }
+.jass-user-data { display: flex; flex-direction: column; line-height: 1.15; }
+.jass-user-data strong { font-size: 13px; color: #eef2f6; }
+.jass-user-data small { font-size: 11px; color: var(--jass-muted); letter-spacing: .02em; }
+.jass-user-id { color: var(--jass-ink-soft); font-family: Consolas, "Segoe UI Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.jass-id-pill { display: inline-flex; align-items: center; gap: 7px; background: #14191f; border: 1px solid var(--jass-line); border-radius: 999px; padding: 6px 12px; color: #dbe4ed; font-size: 13px; font-weight: 600; }
+.jass-id-pill svg { width: 16px; height: 16px; color: var(--jass-muted); flex: 0 0 16px; }
+
+.jass-role { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; font-weight: 700; }
+.jass-role-admin { background: #3a1d1f; color: #f2a6a6; }
+.jass-role-sup { background: #1c2a3d; color: #9dc0ec; }
+.jass-role-tec { background: #17301f; color: #8fd6a5; }
+
+.jass-logout { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--jass-line); color: #c9d3dd; background: transparent; font-weight: 600; }
+.jass-logout svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.jass-logout:hover { background: #1e252e; color: #fff; border-color: #37424e; }
+
+/* ============ Mensajes ============ */
+
+.jass-flashes { margin-bottom: 16px; }
+.jass-flashes .alert { margin-bottom: 8px; }
+.jass-public-main { flex-direction: column; }
+.jass-public-main .jass-flashes { width: min(440px, 100%); }
+
+.alert {
+  background: var(--jass-surface-2);
+  border: 1px solid var(--jass-line);
+  border-left-width: 4px;
+  color: var(--jass-ink);
+}
+.alert-success { border-left-color: #2ea043; }
+.alert-danger { border-left-color: #d9534f; }
+.alert-warning { border-left-color: #d4a017; }
+.alert-info { border-left-color: var(--jass-accent); }
+.alert .btn-close { filter: invert(1) grayscale(1); }
+
+/* ============ Encabezados de página ============ */
+
+.jass-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.jass-page-head h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em; font-weight: 680; color: #f2f5f8; }
+.jass-page-head p { margin: 0; color: var(--jass-muted); font-size: 13px; }
+
+/* ============ Indicadores ============ */
+
+.jass-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.jass-stat {
+  background: var(--jass-surface);
+  border: 1px solid var(--jass-line);
+  border-radius: 10px;
+  padding: 14px 16px 12px;
+}
+.jass-stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--jass-muted); font-weight: 700; }
+.jass-stat .value { font-size: 28px; font-weight: 680; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 6px; color: #f2f5f8; }
+.jass-stat .hint { font-size: 11px; color: #6f7b87; margin-top: 2px; }
+.jass-stat.accent { box-shadow: inset 3px 0 0 var(--jass-accent); }
+.jass-stat.warn { box-shadow: inset 3px 0 0 #d4a017; }
+.jass-stat.danger { box-shadow: inset 3px 0 0 #c2413b; }
+.jass-stat.ok { box-shadow: inset 3px 0 0 #2ea043; }
+
+/* ============ Tarjetas y paneles ============ */
+
+.jass-card, .jass-panel {
+  background: var(--jass-surface);
+  border: 1px solid var(--jass-line);
+  border-radius: 10px;
+  color: var(--jass-ink);
+}
+.jass-panel { margin-bottom: 16px; }
+.jass-card .card-header { background: transparent; border-bottom: 1px solid var(--jass-line); padding: 14px 16px; }
+.jass-card .card-header h2 { font-size: 14px; margin: 0; font-weight: 680; color: #e8eef4; }
+.jass-card .card-body { color: var(--jass-ink); }
+
+.jass-panel summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  font-weight: 650;
+  font-size: 14px;
+  color: #d8e0e8;
+}
+.jass-panel summary::-webkit-details-marker { display: none; }
+.jass-panel summary::before { content: "+"; margin-right: 8px; color: var(--jass-copper); font-weight: 700; }
+.jass-panel[open] summary::before { content: "–"; }
+.jass-panel .jass-panel-body { padding: 0 16px 16px; border-top: 1px solid var(--jass-line); padding-top: 16px; }
+
+/* ============ Tablas ============ */
+
+.table {
+  --bs-table-color: var(--jass-ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--jass-line);
+  color: var(--jass-ink);
+}
+
+.jass-table { margin: 0; }
+.jass-table > :not(caption) > * > * { color: var(--jass-ink); background-color: transparent; border-color: #20262e; }
+.jass-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #93a0ad;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #181e25;
+  border-bottom-color: var(--jass-line);
+}
+.jass-table td { vertical-align: middle; font-size: 13.5px; }
+.jass-table tbody tr:hover > * { background: #1a212a; }
+.jass-table td .small, .jass-muted { color: var(--jass-muted); font-size: 12px; }
+.jass-table a { color: #8fc3d3; font-weight: 650; text-decoration: none; }
+.jass-table a:hover { color: #b9e0ec; }
+
+.jass-table-datos td {
+  font-family: Consolas, "Segoe UI Mono", monospace;
+  font-size: 12.5px;
+  white-space: pre-line;
+  word-break: break-word;
+  vertical-align: top;
+  max-width: 420px;
+}
+.jass-table-datos tbody tr:nth-child(even) > * { background: rgba(255, 255, 255, .018); }
+.jass-table-datos tbody tr:hover > * { background: #1a212a; }
+
+.jass-audit-valores {
+  white-space: pre-line;
+  word-break: break-word;
+  max-width: 360px;
+  font-family: Consolas, "Segoe UI Mono", monospace;
+  font-size: 11.5px;
+  color: #aeb9c4;
+}
+.jass-audit-mensaje { white-space: normal; word-break: break-word; max-width: 320px; }
+
+/* ============ Varios ============ */
+
+.jass-id {
+  display: inline-block;
+  font-family: Consolas, "Segoe UI Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #cfe0ea;
+  background: #1b222a;
+  border: 1px solid #2c3540;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.jass-muted { color: var(--jass-muted); }
+
+.jass-empty { text-align: center; color: var(--jass-muted); padding: 28px 16px; font-size: 13px; }
+.jass-empty-card { width: min(520px, 100%); border: 1px solid var(--jass-line); background: var(--jass-surface); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); margin: 40px auto; }
+.jass-empty-card .jass-error-code { font-size: 64px; font-weight: 750; color: #3a4652; line-height: 1; }
+
+.jass-toolbar { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.jass-toolbar .form-control, .jass-toolbar .form-select { min-width: 160px; }
+
+.jass-form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.jass-form-grid .span-2 { grid-column: span 2; }
+.jass-form-grid .span-4 { grid-column: span 4; }
+
+.jass-detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.jass-detail-grid .item { background: #171d24; border: 1px solid var(--jass-line); border-radius: 8px; padding: 12px 14px; }
+.jass-detail-grid .item .label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--jass-muted); font-weight: 700; }
+.jass-detail-grid .item .value { font-size: 14px; font-weight: 650; margin-top: 4px; color: #e8eef4; }
+
+.jass-note {
+  background: #171d24;
+  border-left: 3px solid var(--jass-copper);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  color: var(--jass-ink-soft);
+}
+
+/* ============ Formularios y botones ============ */
+
+.form-control, .form-select {
+  background: #10151b;
+  border-color: #2c3540;
+  color: var(--jass-ink);
+}
+.form-control:focus, .form-select:focus {
+  background: #10151b;
+  color: #fff;
+  border-color: var(--jass-accent);
+  box-shadow: 0 0 0 3px rgba(77, 163, 184, .15);
+}
+.form-control::placeholder { color: #616d7a; }
+.form-label { color: #aab6c2; }
+.form-check-input { background-color: #10151b; border-color: #2c3540; }
+.form-check-input:checked { background-color: var(--jass-accent); border-color: var(--jass-accent); }
+.form-check-label { color: var(--jass-ink); }
+
+.btn-primary { background-color: #1f6f8b; border-color: #1f6f8b; color: #fff; }
+.btn-primary:hover, .btn-primary:focus { background-color: #25809f; border-color: #25809f; color: #fff; }
+.btn-outline-secondary { color: #c9d3dd; border-color: #333d48; }
+.btn-outline-secondary:hover { background: #222a33; color: #fff; border-color: #3d4854; }
+.btn-outline-primary { color: #8fc3d3; border-color: #2f5c68; }
+.btn-outline-primary:hover { background: #17313a; color: #c9edf5; border-color: #3f7484; }
+
+/* ============ Acceso público ============ */
+
+.jass-public { background: #0b0e12; }
+.jass-public-main {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(700px 420px at 18% 12%, rgba(77, 163, 184, .14), transparent 60%),
+    radial-gradient(620px 380px at 85% 90%, rgba(195, 160, 106, .1), transparent 60%),
+    linear-gradient(165deg, #0b0e12 0%, #121820 52%, #0b0e12 100%);
+}
+
+.jass-auth { width: min(440px, 100%); }
+.jass-auth-split { width: min(820px, 100%); display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 16px; align-items: start; }
+.jass-id-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: var(--jass-surface-2);
+  border: 1px solid var(--jass-line);
+  border-radius: 12px;
+  padding: 18px 16px;
+  color: var(--jass-ink-soft);
+}
+.jass-id-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--jass-muted); }
+.jass-id-code { font-family: Consolas, "Segoe UI Mono", monospace; font-size: 24px; font-weight: 800; letter-spacing: .06em; color: #eef2f6; }
+.jass-id-box p { margin: 0; color: var(--jass-muted); font-size: 13px; }
+.jass-auth-card {
+  background: var(--jass-surface);
+  border: 1px solid var(--jass-line);
+  border-radius: 14px;
+  padding: 32px 32px 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .5);
+  color: var(--jass-ink);
+}
+.jass-auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--jass-line);
+  text-align: center;
+}
+.jass-auth-brand strong { display: block; font-size: 15px; color: #eef2f6; line-height: 1.2; }
+.jass-auth-brand span { display: block; font-size: 12px; color: var(--jass-muted); }
+.jass-auth-company {
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  margin: 0;
+  color: #f2f5f8;
+  text-align: center;
+}
+
+.jass-auth-title { font-size: 18px; font-weight: 650; margin: 0 0 4px; letter-spacing: -.01em; color: #dfe6ed; text-align: center; }
+.jass-auth-lead { color: var(--jass-muted); font-size: 13px; margin-bottom: 20px; text-align: center; }
+.jass-auth-card .form-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8d99a6; }
+.jass-auth-card .form-control { min-height: 44px; }
+.jass-auth-card .btn { min-height: 44px; }
+.jass-auth-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.jass-auth-actions .btn { min-width: 150px; }
+.jass-auth-alt { text-align: center; font-size: 13px; color: var(--jass-muted); margin: 18px 0 0; }
+.jass-auth-alt a { color: #7fb9c9; font-weight: 650; text-decoration: none; }
+.jass-auth-alt a:hover { text-decoration: underline; }
+.jass-auth-foot { text-align: center; color: #5f6b77; font-size: 11.5px; margin: 16px 0 0; letter-spacing: .04em; }
+
+/* ============ Gráficas estáticas ============ */
+
+.jass-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.jass-chart-pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.jass-chart-pie svg { width: 172px; height: 172px; flex: 0 0 auto; }
+.jass-chart-pie .jass-legend { width: fit-content; max-width: 100%; margin: 0 auto; }
+.jass-chart-total { font-size: 26px; font-weight: 700; fill: #e8eef4; }
+.jass-chart-caption { font-size: 11px; fill: var(--jass-muted); text-transform: uppercase; letter-spacing: .08em; }
+.jass-legend { list-style: none; margin: 0; padding: 0; font-size: 12.5px; color: #b3bfca; display: flex; flex-direction: column; gap: 6px; }
+.jass-legend li { display: flex; align-items: center; gap: 8px; }
+.jass-legend-row { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; text-align: center; }
+.jass-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: 0 0 10px; }
+.jass-line-chart { width: 100%; height: auto; display: block; }
+.jass-grid-line { stroke: #2a323c; stroke-width: 1; }
+.jass-axis-text { font-size: 10px; fill: #8a95a1; }
+
+/* ============ Editor de base de datos ============ */
+
+.jass-db-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 12px; align-items: start; }
+.jass-db-files { position: sticky; top: 88px; }
+.jass-db-list { display: flex; flex-direction: column; max-height: 640px; overflow-y: auto; padding: 6px; }
+.jass-db-file {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: #c6d0da;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-family: Consolas, "Segoe UI Mono", monospace;
+}
+.jass-db-file:hover { background: #1d252e; color: #fff; }
+.jass-db-file.active { background: #223140; color: #fff; }
+.jass-db-file-size { color: #6f7b87; font-size: 11px; }
+.jass-db-file.active .jass-db-file-size { color: #93a8ba; }
+.jass-db-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.jass-db-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--jass-muted); }
+.jass-db-editor {
+  font-family: Consolas, "Segoe UI Mono", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: #0a0d10;
+  color: #cfdae4;
+  border: 0;
+  border-radius: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+.jass-db-editor:focus { background: #0a0d10; color: #fff; box-shadow: inset 0 0 0 2px var(--jass-accent); }
+.jass-db-editor-main { min-height: 560px; }
+.jass-db-editor-nuevo { min-height: 180px; border-radius: 8px; }
+.jass-db-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--jass-line);
+  flex-wrap: wrap;
+}
+
+/* ============ Inicio y órdenes del técnico ============ */
+
+.jass-home-head { text-align: center; margin: 22px 0 28px; }
+.jass-home-head h1 { color: #8fc3e8; font-size: 28px; font-weight: 750; letter-spacing: -.02em; margin: 0 0 8px; }
+.jass-home-head p { color: var(--jass-ink-soft); margin: 0; }
+
+.jass-home-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.jass-home-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 195px;
+  padding: 28px;
+  border-radius: 16px;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.jass-home-card:hover { color: #fff; transform: translateY(-3px); box-shadow: 0 20px 42px rgba(0, 0, 0, .34); }
+.jass-home-blue { background: linear-gradient(145deg, #3385e8 0%, #1f6fd6 100%); }
+.jass-home-red { background: linear-gradient(145deg, #f34d5c 0%, #df2438 100%); }
+.jass-home-teal { background: linear-gradient(145deg, #14a8bf 0%, #0b8aa5 100%); }
+.jass-home-icon { width: 40px; height: 40px; }
+.jass-home-card h2 { font-size: 22px; font-weight: 750; margin: 18px 0 6px; }
+.jass-home-card p { margin: 0; color: rgba(255, 255, 255, .92); }
+.jass-home-badge { align-self: flex-start; margin-top: auto; padding-top: 18px; }
+.jass-home-badge span { display: inline-block; background: rgba(255, 255, 255, .22); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
+
+.jass-order-group { font-size: 18px; font-weight: 700; color: #e8eef4; margin: 24px 0 12px; }
+.jass-order-list { display: flex; flex-direction: column; gap: 12px; }
+.jass-order-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  background: var(--jass-surface);
+  border: 1px solid var(--jass-line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.jass-order-main { min-width: 0; }
+.jass-order-folio { color: #8fc3e8; font-size: 16px; font-weight: 700; text-decoration: none; margin-right: 8px; }
+.jass-order-folio:hover { color: #b9d9f2; text-decoration: underline; }
+.jass-order-meta { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 12px; margin-top: 14px; }
+.jass-order-meta span { display: block; color: var(--jass-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.jass-order-meta strong { color: var(--jass-ink); font-size: 13px; }
+.jass-order-actions { display: flex; flex-direction: column; gap: 8px; min-width: 205px; }
+
+.jass-repair-title { font-size: 16px; font-weight: 700; margin: 22px 0 4px; }
+.jass-repair-head { display: grid; grid-template-columns: 1fr 110px; gap: 10px; color: var(--jass-muted); font-size: 12px; margin-bottom: 6px; }
+.jass-repair-head span:last-child { text-align: right; }
+.jass-repair-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-bottom: 10px; }
+.jass-check-ok { display: flex; gap: 10px; align-items: flex-start; background: #17301f; border: 1px solid #245c38; border-radius: 10px; padding: 14px; }
+
+/* ============ Repuestos: agregar o quitar piezas ============ */
+
+.jass-stock-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.jass-clave-link { color: inherit; text-decoration: none; }
+.jass-clave-link:hover { color: var(--jass-accent); text-decoration: underline; }
+.jass-hay { white-space: nowrap; }
+.jass-hay-bajo { color: #f87171 !important; }
+.jass-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.jass-assign-form { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.jass-assign-select { width: 132px; flex: 0 0 132px; }
+.jass-stock-form { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.jass-stock-cant { width: 68px; min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+
+/* ============ Adaptación a pantallas pequeñas ============ */
+
+@media (max-width: 1180px) {
+  .jass-form-grid, .jass-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jass-form-grid .span-4 { grid-column: span 2; }
+  .jass-chart-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  .jass-top { padding: 10px 16px; }
+  .jass-menu { padding: 12px 16px 4px; }
+  .jass-user-data { display: none; }
+  .jass-content { padding: 16px; }
+  .jass-db-layout { grid-template-columns: 1fr; }
+  .jass-db-files { position: static; }
+  .jass-auth-card { padding: 26px 22px 22px; }
+  .jass-auth-split { grid-template-columns: 1fr; }
+  .jass-stock-stats { grid-template-columns: 1fr; }
+  .jass-home-cards { grid-template-columns: 1fr; }
+  .jass-order-card { flex-direction: column; }
+  .jass-order-actions { width: 100%; min-width: 0; flex-direction: row; flex-wrap: wrap; }
+  .jass-order-meta { grid-template-columns: 1fr; }
+  .jass-chart-pie { align-items: center; }
+  .jass-form-grid, .jass-detail-grid { grid-template-columns: 1fr; }
+  .jass-form-grid .span-2, .jass-form-grid .span-4 { grid-column: span 1; }
+}

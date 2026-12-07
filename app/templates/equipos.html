@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Equipos{% endblock %}
+{% block seccion %}Equipos{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Equipos</h1>
+  </div>
+</div>
+
+{% if usuario.id_perfil == 1 %}
+<details class="jass-panel" {{ 'open' if editar }}>
+  <summary>{{ 'Editar equipo ' ~ editar.codigo if editar else 'Nuevo equipo' }}</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('equipo_guardar') }}" class="jass-form-grid" data-una-vez>
+      <input type="hidden" name="id_equipo" value="{{ editar.id_equipo if editar else '' }}">
+      <div>
+        <label class="form-label" for="codigo">Código</label>
+        <input class="form-control" id="codigo" name="codigo" maxlength="20" value="{{ editar.codigo if editar else '' }}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="nombre">Nombre</label>
+        <input class="form-control" id="nombre" name="nombre" maxlength="100" value="{{ editar.nombre if editar else '' }}" required>
+      </div>
+      <div>
+        <label class="form-label" for="id_area_equipo">Área</label>
+        <select class="form-select" id="id_area_equipo" name="id_area" required>
+          {% for area in areas %}
+          <option value="{{ area.id_area }}" {{ 'selected' if editar and editar.id_area == area.id_area }}>{{ area.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="estado_equipo">Estado</label>
+        <select class="form-select" id="estado_equipo" name="estado">
+          {% for estado in estados_equipo %}
+          <option value="{{ estado }}" {{ 'selected' if editar and editar.estado == estado }}>{{ estado }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="ubicacion">Ubicación</label>
+        <input class="form-control" id="ubicacion" name="ubicacion" maxlength="100" value="{{ editar.ubicacion if editar else '' }}">
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar equipo' }}</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>Código</th><th>Equipo</th><th>Área</th><th>Estado</th><th>Órdenes activas</th><th>Total</th><th>Última falla</th><th></th></tr></thead>
+      <tbody>
+        {% for equipo in equipos %}
+        <tr>
+          <td><strong>{{ equipo.codigo }}</strong></td>
+          <td>{{ equipo.nombre }}<div class="small">{{ equipo.ubicacion or 'Sin ubicación' }}</div></td>
+          <td>{{ equipo.area }}</td>
+          <td><span class="badge {{ equipo.estado|estado_clase }}">{{ equipo.estado }}</span></td>
+          <td>{{ equipo.ordenes_abiertas }}</td>
+          <td>{{ equipo.total_ordenes }} <span class="small">({{ equipo.ordenes_cerradas }} cerradas)</span></td>
+          <td>{{ equipo.ultima_falla|fecha }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('equipo_detalle', id_equipo=equipo.id_equipo) }}">Historial</a>
+            {% if usuario.id_perfil == 1 %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('equipos', editar=equipo.id_equipo) }}">Editar</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="jass-empty">No hay equipos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

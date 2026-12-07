@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Áreas{% endblock %}
+{% block seccion %}Áreas{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Áreas</h1>
+  </div>
+</div>
+
+{% if usuario.id_perfil == 1 %}
+<details class="jass-panel" {{ 'open' if editar }}>
+  <summary>{{ 'Editar área ' ~ editar.nombre if editar else 'Nueva área' }}</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('area_guardar') }}" class="jass-form-grid" data-una-vez>
+      <input type="hidden" name="id_area" value="{{ editar.id_area if editar else '' }}">
+      <div class="span-2">
+        <label class="form-label" for="nombre_area">Nombre</label>
+        <input class="form-control" id="nombre_area" name="nombre" maxlength="80" value="{{ editar.nombre if editar else '' }}" required>
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar área' }}</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>#</th><th>Área</th><th></th></tr></thead>
+      <tbody>
+        {% for area in areas %}
+        <tr>
+          <td>{{ area.id_area }}</td>
+          <td><strong>{{ area.nombre }}</strong></td>
+          <td class="text-end">
+            {% if usuario.id_perfil == 1 %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('areas', editar=area.id_area) }}">Editar</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="jass-empty">No hay áreas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

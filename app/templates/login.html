@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block publico %}
+<div class="jass-auth {{ 'jass-auth-split' if cuenta_creada }}">
+  <section class="jass-auth-card">
+    <header class="jass-auth-brand">
+      <h1 class="jass-auth-company">Sistema de Mantenimiento</h1>
+    </header>
+
+    <h2 class="jass-auth-title">Iniciar sesión</h2>
+    <p class="jass-auth-lead">Ingrese con su correo institucional o con su ID de técnico.</p>
+
+    <form method="post" action="{{ url_for('login') }}" autocomplete="off">
+      <div class="mb-3">
+        <label class="form-label" for="correo">Correo o ID de técnico</label>
+        <input class="form-control" id="correo" name="correo" value="{{ correo }}" placeholder="usuario@industriasjass.mx o TEC-000" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="clave">Contraseña</label>
+        <input class="form-control" id="clave" name="clave" type="password" required>
+      </div>
+      <div class="jass-auth-actions">
+        <button class="btn btn-primary" type="submit">Iniciar sesión</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('registro') }}">Crear cuenta</a>
+      </div>
+    </form>
+  </section>
+
+  {% if cuenta_creada %}
+  <aside class="jass-id-box">
+    <span class="jass-id-label">Tu ID de técnico</span>
+    <strong class="jass-id-code">{{ cuenta_creada.codigo }}</strong>
+    <p>Cuenta creada para {{ cuenta_creada.correo }}. Inicia sesión con ese ID y tu contraseña.</p>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

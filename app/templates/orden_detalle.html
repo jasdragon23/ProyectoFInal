@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block titulo %}{{ orden.folio }}{% endblock %}
+{% block seccion %}Orden {{ orden.folio }}{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>{{ orden.folio }}
+      <span class="badge {{ orden.estado|estado_clase }} align-middle">{{ orden.estado }}</span>
+      <span class="badge {{ orden.prioridad|prioridad_clase }} align-middle">Prioridad {{ orden.prioridad_texto }}</span>
+    </h1>
+  </div>
+  <div class="jass-toolbar">
+    <a class="btn btn-outline-secondary" href="{{ url_for('ordenes') }}">Volver a órdenes</a>
+    {% if usuario.id_perfil in (1, 2) %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('equipo_detalle', id_equipo=orden.id_equipo) }}">Ver equipo</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="jass-detail-grid mb-3">
+  <div class="item"><div class="label">Equipo</div><div class="value">{{ orden.codigo_equipo }}</div></div>
+  <div class="item"><div class="label">Área</div><div class="value">{{ orden.area }}</div></div>
+  <div class="item"><div class="label">Técnico</div><div class="value">{{ orden.tecnico }}</div></div>
+  <div class="item"><div class="label">Ubicación</div><div class="value">{{ orden.ubicacion or '—' }}</div></div>
+  <div class="item"><div class="label">Apertura</div><div class="value">{{ orden.apertura|fechahora }}</div></div>
+  <div class="item"><div class="label">Cierre</div><div class="value">{{ orden.fecha_cierre|fechahora }}</div></div>
+  <div class="item"><div class="label">Días transcurridos</div><div class="value">{{ orden.dias }}</div></div>
+  <div class="item"><div class="label">Intervenciones</div><div class="value">{{ orden.intervenciones|length }}</div></div>
+</div>
+
+<div class="jass-card mb-3">
+  <div class="card-header"><h2>Falla reportada</h2></div>
+  <div class="card-body">
+    <div class="jass-note">{{ orden.descripcion_falla }}</div>
+  </div>
+</div>
+
+{% if orden.estado == 'Abierta' and usuario.id_perfil in (1, 2) %}
+<details class="jass-panel" open>
+  <summary>Asignar técnico</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('orden_asignar', id_orden=orden.id_orden) }}" class="jass-form-grid" data-una-vez>
+      <div class="span-2">
+        <label class="form-label" for="id_tecnico">Técnico activo</label>
+        <select class="form-select" id="id_tecnico" name="id_tecnico" required>
+          <option value="">Seleccione un técnico</option>
+          {% for tecnico in tecnicos %}
+          <option value="{{ tecnico.id_tecnico }}">{{ tecnico.codigo }} · {{ tecnico.nombre }} · {{ tecnico.especialidad or 'General' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div><button class="btn btn-primary" type="submit">Asignar y pasar a Asignada</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+{% if orden.estado == 'Asignada' %}
+  {% if usuario.id_perfil in (1, 2) or (usuario.id_perfil == 3 and orden.id_tecnico == usuario.id_tecnico) %}
+  <details class="jass-panel">
+    <summary>Registrar intervención (sin cerrar)</summary>
+    <div class="jass-panel-body">
+      <form method="post" action="{{ url_for('orden_intervencion', id_orden=orden.id_orden) }}" class="jass-form-grid" data-una-vez>
+        <div class="span-4">
+          <label class="form-label" for="diagnostico">Diagnóstico</label>
+          <textarea class="form-control" id="diagnostico" name="diagnostico" rows="2" maxlength="4000" required placeholder="Causa encontrada y trabajo realizado."></textarea>
+        </div>
+        <div class="span-4">
+          <label class="form-label" for="nota">Nota técnica (opcional)</label>
+          <textarea class="form-control" id="nota" name="nota" rows="2" maxlength="4000" placeholder="Recomendaciones, medidas o repuestos sugeridos."></textarea>
+        </div>
+        <div><button class="btn btn-outline-primary" type="submit">Guardar intervención</button></div>
+      </form>
+    </div>
+  </details>
+  {% endif %}
+{% endif %}
+
+<div class="jass-card">
+  <div class="card-header"><h2>Historial de intervenciones</h2></div>
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>#</th><th>Fecha</th><th>Técnico</th><th>Diagnóstico</th><th>Nota técnica</th><th>Consumos</th></tr></thead>
+      <tbody>
+        {% for intervencion in orden.intervenciones %}
+        <tr>
+          <td>{{ intervencion.id_intervencion }}</td>
+          <td>{{ intervencion.fecha|fechahora }}</td>
+          <td>{{ intervencion.tecnico }}</td>
+          <td>{{ intervencion.diagnostico }}</td>
+          <td>{{ intervencion.nota_tecnica or '—' }}</td>
+          <td>
+            {% for consumo in intervencion.consumos %}
+            <div>{{ consumo.cantidad }} × {{ consumo.clave }} <span class="small">{{ consumo.nombre }}</span></div>
+            {% else %}
+            <span class="jass-muted">Sin consumos</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="jass-empty">Aún no hay intervenciones documentadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

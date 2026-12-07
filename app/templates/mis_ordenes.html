@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Mis órdenes{% endblock %}
+{% block seccion %}Mis órdenes{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Mis órdenes</h1>
+    <p>Las fallas que te asignaron</p>
+  </div>
+  <div class="jass-toolbar">
+    <a class="btn btn-primary" href="{{ url_for('reportar_falla') }}">+ Reportar falla</a>
+  </div>
+</div>
+
+<h2 class="jass-order-group">Por atender ({{ activas|length }})</h2>
+<div class="jass-order-list">
+  {% for orden in activas %}
+  <article class="jass-order-card">
+    <div class="jass-order-main">
+      <div>
+        <a class="jass-order-folio" href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}">Folio {{ orden.folio }}</a>
+        <span class="badge {{ orden.prioridad|prioridad_clase }}">{{ orden.prioridad_texto }}</span>
+        <span class="badge {{ orden.estado|estado_clase }}">{{ orden.estado }}</span>
+      </div>
+      <div class="mt-2"><strong>{{ orden.codigo_equipo }}</strong> · {{ orden.nombre_equipo }} <span class="jass-muted">({{ orden.area }})</span></div>
+      <div class="mt-1">{{ orden.area }}: {{ orden.descripcion_falla }}</div>
+      <div class="jass-order-meta">
+        <div><span>Abierta el</span><strong>{{ orden.apertura|fechahora }}</strong></div>
+      </div>
+    </div>
+    <div class="jass-order-actions">
+      <a class="btn btn-primary" href="{{ url_for('registrar_reparacion', id_orden=orden.id_orden) }}">Registrar reparación</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}">Ver orden</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="jass-card"><div class="card-body jass-empty">No tienes órdenes por atender.</div></div>
+  {% endfor %}
+</div>
+
+<h2 class="jass-order-group">Cerradas ({{ terminadas|length }})</h2>
+<div class="jass-order-list">
+  {% for orden in terminadas %}
+  <article class="jass-order-card">
+    <div class="jass-order-main">
+      <div>
+        <a class="jass-order-folio" href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}">Folio {{ orden.folio }}</a>
+        <span class="badge {{ orden.prioridad|prioridad_clase }}">{{ orden.prioridad_texto }}</span>
+        <span class="badge {{ orden.estado|estado_clase }}">{{ orden.estado }}</span>
+      </div>
+      <div class="mt-2"><strong>{{ orden.codigo_equipo }}</strong> · {{ orden.nombre_equipo }} <span class="jass-muted">({{ orden.area }})</span></div>
+      <div class="mt-1">{{ orden.area }}: {{ orden.descripcion_falla }}</div>
+      <div class="jass-order-meta">
+        <div><span>Abierta el</span><strong>{{ orden.apertura|fechahora }}</strong></div>
+        <div><span>Cerrada el</span><strong>{{ orden.fecha_cierre|fechahora }}</strong></div>
+        <div><span>Tardó</span><strong>{{ orden.dias }} día(s)</strong></div>
+      </div>
+    </div>
+    <div class="jass-order-actions">
+      <a class="btn btn-outline-secondary" href="{{ url_for('orden_detalle', id_orden=orden.id_orden) }}">Ver orden</a>
+    </div>
+  </article>
+  {% else %}
+  <div class="jass-card"><div class="card-body jass-empty">Todavía no has terminado ninguna orden.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

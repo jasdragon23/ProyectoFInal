@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titulo %}Técnicos{% endblock %}
+{% block seccion %}Técnicos{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Técnicos</h1>
+  </div>
+</div>
+
+{% if usuario.id_perfil == 1 %}
+<details class="jass-panel" {{ 'open' if editar }}>
+  <summary>{{ 'Editar técnico ' ~ editar.nombre if editar else 'Nuevo técnico' }}</summary>
+  <div class="jass-panel-body">
+    <form method="post" action="{{ url_for('tecnico_guardar') }}" class="jass-form-grid" data-una-vez>
+      <input type="hidden" name="id_tecnico" value="{{ editar.id_tecnico if editar else '' }}">
+      <div>
+        <label class="form-label" for="codigo_tecnico">ID de acceso</label>
+        <input class="form-control" id="codigo_tecnico" name="codigo" maxlength="20" value="{{ editar.codigo if editar else '' }}" placeholder="TEC-001" pattern="TEC-[0-9]{3}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="nombre_tecnico">Nombre</label>
+        <input class="form-control" id="nombre_tecnico" name="nombre" maxlength="100" value="{{ editar.nombre if editar else '' }}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="correo_tecnico">Correo</label>
+        <input class="form-control" id="correo_tecnico" name="correo" type="email" maxlength="150" value="{{ editar.correo if editar else '' }}" required>
+      </div>
+      <div class="span-2">
+        <label class="form-label" for="especialidad">Especialidad</label>
+        <input class="form-control" id="especialidad" name="especialidad" maxlength="80" value="{{ editar.especialidad if editar else '' }}" placeholder="Eléctrica, Mecánica, Instrumentación...">
+      </div>
+      <div>
+        <label class="form-label">Estado</label>
+        <label class="form-check">
+          <input class="form-check-input" type="checkbox" name="activo" value="1" {{ 'checked' if not editar or editar.activo }}>
+          <span class="form-check-label">Activo</span>
+        </label>
+      </div>
+      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar técnico' }}</button></div>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+<div class="jass-card">
+  <div class="table-responsive">
+    <table class="table jass-table">
+      <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Especialidad</th><th>Estado</th><th>Activas</th><th>Cerradas</th><th></th></tr></thead>
+      <tbody>
+        {% for tecnico in tecnicos %}
+        <tr>
+          <td><span class="jass-id">{{ tecnico.codigo or '—' }}</span></td>
+          <td><strong>{{ tecnico.nombre }}</strong></td>
+          <td>{{ tecnico.correo }}</td>
+          <td>{{ tecnico.especialidad or 'General' }}</td>
+          <td><span class="badge {{ 'bg-green-lt' if tecnico.activo else 'bg-secondary-lt' }}">{{ 'Activo' if tecnico.activo else 'Inactivo' }}</span></td>
+          <td>{{ tecnico.ordenes_activas }}</td>
+          <td>{{ tecnico.ordenes_cerradas }}</td>
+          <td class="text-end">
+            {% if usuario.id_perfil == 1 %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('tecnicos', editar=tecnico.id_tecnico) }}">Editar</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="jass-empty">No hay técnicos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

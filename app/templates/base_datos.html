@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Base de datos{% endblock %}
+{% block seccion %}Base de datos{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Base de datos</h1>
+  </div>
+</div>
+
+<div class="jass-db-layout">
+  <aside class="jass-card jass-db-files">
+    <div class="card-header"><h2>Tablas · {{ tablas|length }}</h2></div>
+    <div class="jass-db-list">
+      {% for nombre in tablas %}
+      <a class="jass-db-file {{ 'active' if nombre == tabla }}" href="{{ url_for('base_datos', tabla=nombre) }}">
+        <span class="jass-db-file-name">{{ nombre }}</span>
+      </a>
+      {% else %}
+      <div class="jass-empty">No hay tablas disponibles.</div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="jass-card">
+    <div class="card-header jass-db-head">
+      <h2>{{ tabla or 'Tablas' }}</h2>
+      <div class="jass-db-meta">
+        {% if datos_tabla %}
+        <span>{{ datos_tabla.total }} registros</span>
+        <span>mostrando {{ datos_tabla.filas|length }} (máx. {{ datos_tabla.limite }})</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if error_tabla %}
+    <div class="jass-empty">{{ error_tabla }}</div>
+    {% elif datos_tabla %}
+    <div class="table-responsive">
+      <table class="table jass-table jass-table-datos">
+        <thead><tr>{% for columna in datos_tabla.columnas %}<th>{{ columna }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for fila in datos_tabla.filas %}
+          <tr>{% for valor in fila %}<td title="{{ valor }}">{{ valor }}</td>{% endfor %}</tr>
+          {% else %}
+          <tr><td colspan="{{ datos_tabla.columnas|length }}" class="jass-empty">La tabla está vacía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="jass-empty">Seleccione una tabla para ver sus registros.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

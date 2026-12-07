@@ -1,0 +1,52 @@
+@startuml SecuenciaCierre
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam sequence {
+  ArrowColor #12233F
+  ActorBorderColor #12233F
+  LifeLineBorderColor #9FB2D1
+  ParticipantBackgroundColor #EEF4FF
+  ParticipantBorderColor #206BC4
+}
+autonumber
+
+actor "Técnico Rosa\n(cliente HTTP 1)" as R
+actor "Técnico Iván\n(cliente HTTP 2)" as I
+participant "Flask\napp.py" as APP
+participant "SQL Server 2022\nusp_CerrarOrden" as DB
+database "Repuestos\n(stock = 3)" as STOCK
+participant "Auditoría /\nErrores" as AUD
+
+R -> APP : POST /ordenes/1/cerrar\nconsumo: 2 unidades
+I -> APP : POST /ordenes/2/cerrar\nconsumo: 2 unidades
+APP -> DB : Ejecuta procedimiento\n(transacción independiente)
+APP -> DB : Ejecuta procedimiento\n(transacción independiente)
+
+DB -> DB : BEGIN TRAN
+DB -> STOCK : UPDATE ... WITH (UPDLOCK)\nExistencia >= 2
+STOCK --> DB : 3 -> 1, fila bloqueada
+DB -> DB : INSERT intervención + nota cifrada
+DB -> DB : INSERT consumo (2)
+DB -> AUD : trigger de auditoría
+DB -> DB : COMMIT
+DB --> APP : Cierre correcto
+APP --> R : 302 / orden cerrada
+
+DB -> DB : BEGIN TRAN
+DB -> STOCK : espera el bloqueo
+STOCK --> DB : Existencia = 1
+DB -> STOCK : UPDATE ... WHERE Existencia >= 2
+STOCK --> DB : 0 filas afectadas
+DB -> DB : THROW 50013\nStock insuficiente
+DB -> DB : ROLLBACK de toda la transacción
+DB -> AUD : INSERT en Errores
+DB --> APP : Error controlado
+APP --> I : 302 / mensaje de error
+
+note over DB, STOCK
+  El bloqueo UPDLOCK serializa el acceso.
+  Solo una transacción descuenta el stock;
+  la otra se revierte por completo.
+  Resultado final: stock = 1.
+end note
+@enduml

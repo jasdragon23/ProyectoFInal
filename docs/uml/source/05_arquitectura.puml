@@ -1,0 +1,48 @@
+@startuml Arquitectura
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #206BC4
+  ArrowColor #12233F
+}
+
+actor "Usuario\n(Administrador, Supervisor, Técnico)" as U
+
+package "Cliente" {
+  [Navegador web\nHTML + CSS Tabler + JS] as WEB
+}
+
+package "Servidor de aplicaciones" {
+  [app.py\nFlask + Jinja2\nrutas, permisos y formularios] as FLASK
+  [Werkzeug\nhash PBKDF2 de contraseñas] as HASH
+  [cryptography\nFernet para notas en modo demo] as FERNET
+}
+
+package "Datos" {
+  database "SQL Server 2022\nProyectoFInalDB · esquema jass" as SQL {
+    [Tablas, vistas, procedimientos]
+    [Disparadores de auditoría]
+    [AES_256 + certificado]
+  }
+  database "SQLite demo\n(también disponible)" as LITE {
+    [Espejo de reglas de negocio]
+    [Auditoría y cifrado local]
+  }
+}
+
+U --> WEB : HTTPS / HTTP local
+WEB --> FLASK : solicitudes GET y POST
+FLASK --> HASH : verifica credenciales
+FLASK --> FERNET : cifra notas (demo)
+FLASK --> SQL : pyodbc + sp_set_session_context
+FLASK --> LITE : sqlite3 (modo sin SQL Server)
+
+note right of SQL
+  Roles: Administrador (1),
+  Supervisor (2), Técnico (3).
+  El contexto de sesión propaga
+  el usuario a los disparadores.
+end note
+@enduml

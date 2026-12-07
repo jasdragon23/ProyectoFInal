@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block seccion %}Auditoría{% endblock %}
+
+{% block contenido %}
+<div class="jass-page-head">
+  <div>
+    <h1>Auditoría y errores</h1>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="jass-card h-100">
+      <div class="card-header d-flex justify-content-between"><h2>Bitácora reciente</h2><span class="jass-muted">{{ registros|length }} registros</span></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>Entidad</th><th>ID</th><th>Operación</th><th>Usuario</th><th>Fecha</th><th>Valores nuevos</th></tr></thead>
+          <tbody>
+            {% for fila in registros %}
+            <tr>
+              <td><span class="badge bg-secondary-lt">{{ fila.entidad }}</span></td>
+              <td>{{ fila.id_registro }}</td>
+              <td><span class="badge {{ 'bg-green-lt' if fila.operacion == 'ALTA' else 'bg-red-lt' if fila.operacion == 'BAJA' else 'bg-blue-lt' }}">{{ fila.operacion }}</span></td>
+              <td>{{ fila.usuario }}</td>
+              <td>{{ fila.fecha|fechahora }}</td>
+              <td class="jass-audit-valores">{{ (fila.valores_nuevos or fila.valores_anteriores or '')|lineas }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="jass-empty">Sin registros de auditoría.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="jass-card h-100">
+      <div class="card-header d-flex justify-content-between"><h2>Errores registrados</h2><span class="jass-muted">{{ errores|length }} registros</span></div>
+      <div class="table-responsive">
+        <table class="table jass-table">
+          <thead><tr><th>#</th><th>Procedimiento</th><th>Mensaje</th><th>Orden</th><th>Fecha</th></tr></thead>
+          <tbody>
+            {% for fila in errores %}
+            <tr>
+              <td>{{ fila.id_error }}</td>
+              <td class="small">{{ fila.procedimiento or '—' }}</td>
+              <td class="small jass-audit-mensaje">{{ fila.mensaje|recorte(180) }}</td>
+              <td>{{ fila.id_orden or '—' }}</td>
+              <td>{{ fila.fecha|fechahora }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="jass-empty">Sin errores registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

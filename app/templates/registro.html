@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+
+{% block publico %}
+<div class="jass-auth">
+  <section class="jass-auth-card">
+    <header class="jass-auth-brand">
+      <h1 class="jass-auth-company">Sistema de Mantenimiento</h1>
+    </header>
+
+    <h2 class="jass-auth-title">¿No tienes una cuenta? Crea una</h2>
+    <p class="jass-auth-lead">Registre sus datos. Recibirá un ID de técnico para iniciar sesión.</p>
+
+    <form method="post" action="{{ url_for('registro') }}" autocomplete="off">
+      <div class="mb-3">
+        <label class="form-label" for="nombre">Nombre completo</label>
+        <input class="form-control" id="nombre" name="nombre" value="{{ nombre }}" maxlength="100" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="correo">Correo</label>
+        <input class="form-control" id="correo" name="correo" type="email" value="{{ correo }}" maxlength="150" placeholder="ejemplo@industriasjass.mx" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="clave">Contraseña</label>
+        <input class="form-control" id="clave" name="clave" type="password" minlength="8" required>
+        <small class="jass-muted">Mínimo 8 caracteres.</small>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="clave2">Confirmar contraseña</label>
+        <input class="form-control" id="clave2" name="clave2" type="password" minlength="8" required>
+      </div>
+      <div class="jass-auth-actions">
+        <button class="btn btn-primary" type="submit">Crear cuenta</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('login') }}">Iniciar sesión</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
