@@ -22,6 +22,12 @@ document.querySelectorAll("form[data-una-vez]").forEach(function (formulario) {
   });
 });
 
+document.querySelectorAll(".jass-stock-cant").forEach(function (campo) {
+  campo.addEventListener("focus", function () {
+    campo.select();
+  });
+});
+
 document.querySelectorAll("[data-toggle-panel]").forEach(function (boton) {
   boton.addEventListener("click", function () {
     var panel = document.getElementById(boton.getAttribute("data-toggle-panel"));
