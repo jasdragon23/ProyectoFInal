@@ -123,8 +123,7 @@ E:\ProyectoFInal\
 │  ├─ evidencias.md           Capturas y resultados de pruebas
 │  ├─ pruebas_profesor.md     Guía de ataques contra la base y cuentas
 │  ├─ evidencias\             Capturas de la aplicación
-│  ├─ uml\                    Diagramas UML en PNG, SVG y fuente PlantUML
-│  └─ Presentacion_ProyectoFInal.pptx
+│  └─ uml\                    Diagramas UML en PNG, SVG y fuente PlantUML
 ├─ tools\
 │  ├─ smoke_test.py           Pruebas funcionales, permisos y concurrencia
 │  ├─ pruebas_ruptura.py      Ataques de ruptura en el modo demo (32/32)
@@ -156,7 +155,6 @@ E:\ProyectoFInal\
 - [Diagramas UML](docs/uml/README.md)
 - [Diagramas en draw.io](docs/drawio/)
 - [Despliegue, GitHub y copia en USB](docs/despliegue.md)
-- [Presentación](docs/Presentacion_ProyectoFInal.pptx)
 
 ## Seguridad
 
