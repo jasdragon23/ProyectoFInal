@@ -2,10 +2,15 @@ services:
   - type: web
     name: proyectofinal-jass
     runtime: python
+    plan: free
+    region: oregon
     buildCommand: pip install -r requirements.txt
     startCommand: waitress-serve --host=0.0.0.0 --port=$PORT app:app
+    healthCheckPath: /health
     envVars:
       - key: JASS_BACKEND
         value: sqlite
       - key: JASS_HOST
         value: 0.0.0.0
+      - key: PYTHON_VERSION
+        value: 3.12.10
