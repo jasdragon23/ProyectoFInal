@@ -29,7 +29,6 @@
           <option value="{{ numero }}" {{ 'selected' if editar and editar.id_perfil == numero }}>{{ nombre_perfil }}</option>
           {% endfor %}
         </select>
-        <small class="jass-muted">Para el perfil Técnico, usa el correo del técnico registrado.</small>
       </div>
       <div class="span-2">
         <label class="form-label" for="clave_usuario">Contraseña {{ '(dejar vacío para conservar)' if editar else '' }}</label>
