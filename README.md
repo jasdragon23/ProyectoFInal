@@ -177,3 +177,5 @@ Se elimina `data\jass_demo.db` y se vuelve a crear con los datos de prueba. Las 
 ---
 
 **ProyectoFInal** · Industrias Jass · Diciembre 2026
+
+
