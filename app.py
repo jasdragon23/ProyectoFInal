@@ -73,6 +73,7 @@ PERFILES = {1: "Administrador", 2: "Supervisor", 3: "Técnico"}
 ESTADOS_ORDEN = ("Abierta", "Asignada", "Cerrada")
 ESTADOS_EQUIPO = ("Operativo", "Averiado", "En mantenimiento")
 PRIORIDADES = {1: "Baja", 2: "Media", 3: "Alta"}
+ESPECIALIDADES = ("Eléctrica", "Mecánica", "Instrumentación", "Servicios Auxiliares", "General")
 
 HASH_ADMIN = "pbkdf2:sha256:1000000$VTB3AzbLMqalcB5G$21483cb9120a486e7136c9f13269335d3379603f470019a34d68cb6c231f091e"
 HASH_SUPERVISOR = "pbkdf2:sha256:1000000$4o0cIS6vBQvC4m0b$4af9bbc9be20ec38201b850fe30b414cd4d58a60e25fb581904061fe76c949c4"
@@ -2546,7 +2547,8 @@ def tecnicos():
     id_editar = request.args.get("editar") or ""
     if id_editar.isdigit():
         editar = next((t for t in lista if t["id_tecnico"] == int(id_editar)), None)
-    return render_template("tecnicos.html", tecnicos=lista, areas=STORE.list_areas(), editar=editar)
+    especialidades = sorted(set(ESPECIALIDADES) | {t["especialidad"] for t in lista if t.get("especialidad")})
+    return render_template("tecnicos.html", tecnicos=lista, areas=STORE.list_areas(), editar=editar, especialidades=especialidades)
 
 
 @app.route("/tecnicos/guardar", methods=["POST"])

@@ -532,7 +532,8 @@ def tecnicos():
     id_editar = request.args.get("editar") or ""
     if id_editar.isdigit():
         editar = next((t for t in lista if t["id_tecnico"] == int(id_editar)), None)
-    return render_template("tecnicos.html", tecnicos=lista, areas=STORE.list_areas(), editar=editar)
+    especialidades = sorted(set(ESPECIALIDADES) | {t["especialidad"] for t in lista if t.get("especialidad")})
+    return render_template("tecnicos.html", tecnicos=lista, areas=STORE.list_areas(), editar=editar, especialidades=especialidades)
 
 
 @app.route("/tecnicos/guardar", methods=["POST"])

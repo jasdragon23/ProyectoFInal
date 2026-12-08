@@ -9,27 +9,31 @@
   </div>
 </div>
 
-{% if usuario.id_perfil == 1 %}
-<details class="jass-panel" {{ 'open' if editar }}>
-  <summary>{{ 'Editar técnico ' ~ editar.nombre if editar else 'Nuevo técnico' }}</summary>
+{% if usuario.id_perfil == 1 and editar %}
+<details class="jass-panel" open>
+  <summary>Editar técnico {{ editar.nombre }}</summary>
   <div class="jass-panel-body">
     <form method="post" action="{{ url_for('tecnico_guardar') }}" class="jass-form-grid" data-una-vez>
       <input type="hidden" name="id_tecnico" value="{{ editar.id_tecnico if editar else '' }}">
       <div>
         <label class="form-label" for="codigo_tecnico">ID de acceso</label>
-        <input class="form-control" id="codigo_tecnico" name="codigo" maxlength="20" value="{{ editar.codigo if editar else '' }}" placeholder="TEC-001" pattern="TEC-[0-9]{3}" required>
+        <input class="form-control" id="codigo_tecnico" name="codigo" maxlength="20" value="{{ editar.codigo }}" placeholder="TEC-001" pattern="TEC-[0-9]{3}" readonly>
       </div>
       <div class="span-2">
         <label class="form-label" for="nombre_tecnico">Nombre</label>
-        <input class="form-control" id="nombre_tecnico" name="nombre" maxlength="100" value="{{ editar.nombre if editar else '' }}" required>
+        <input class="form-control" id="nombre_tecnico" name="nombre" maxlength="100" value="{{ editar.nombre }}" readonly>
       </div>
       <div class="span-2">
         <label class="form-label" for="correo_tecnico">Correo</label>
-        <input class="form-control" id="correo_tecnico" name="correo" type="email" maxlength="150" value="{{ editar.correo if editar else '' }}" required>
+        <input class="form-control" id="correo_tecnico" name="correo" type="email" maxlength="150" value="{{ editar.correo }}" readonly>
       </div>
       <div class="span-2">
         <label class="form-label" for="especialidad">Especialidad</label>
-        <input class="form-control" id="especialidad" name="especialidad" maxlength="80" value="{{ editar.especialidad if editar else '' }}" placeholder="Eléctrica, Mecánica, Instrumentación...">
+        <select class="form-select" id="especialidad" name="especialidad" required>
+          {% for esp in especialidades %}
+          <option value="{{ esp }}" {{ 'selected' if (editar.especialidad or 'General') == esp }}>{{ esp }}</option>
+          {% endfor %}
+        </select>
       </div>
       <div>
         <label class="form-label">Estado</label>
@@ -38,7 +42,7 @@
           <span class="form-check-label">Activo</span>
         </label>
       </div>
-      <div><button class="btn btn-primary" type="submit">{{ 'Guardar cambios' if editar else 'Agregar técnico' }}</button></div>
+      <div><button class="btn btn-primary" type="submit">Guardar cambios</button></div>
     </form>
   </div>
 </details>
