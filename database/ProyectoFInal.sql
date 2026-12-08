@@ -2316,6 +2316,12 @@ SELECT
     SUM(CASE WHEN Resultado = 'OMITIDA' THEN 1 ELSE 0 END) AS Omitidas
 FROM #Ruptura;
 GO
+
+DELETE t
+FROM jass.Tecnicos t
+WHERE t.Correo = 'inactivo.prueba@industriasjass.mx'
+  AND NOT EXISTS (SELECT 1 FROM jass.Ordenes o WHERE o.IdTecnico = t.IdTecnico)
+  AND NOT EXISTS (SELECT 1 FROM jass.Usuarios u WHERE u.IdTecnico = t.IdTecnico);
 GO
 
 GO
