@@ -7,10 +7,10 @@ Estas pruebas simulan lo que hace el profesor cuando se conecta a la base desde 
 Con la base ya creada:
 
 ```bat
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d ProyectoFInalDB -i database\ProyectoFInal.sql
+sqlcmd -S 192.168.1.100,1433 -U sa -P Jass2026!Sa -C -f 65001 -i database\ProyectoFInal.sql
 ```
 
-También se puede abrir `database\ProyectoFInal.sql` en SSMS y ejecutarlo con F5. Al final sale una tabla. Lo correcto es **BLOQUEADO** en cada fila y **0** en Vulnerables.
+En SSMS: conéctate a `192.168.1.100,1433` con autenticación SQL (`sa` / `Jass2026!Sa`), abre `database\ProyectoFInal.sql` y ejecútalo con F5. La IP es la de la PC donde corre SQL Server; ajústala si cambia. Al final sale una tabla. Lo correcto es **BLOQUEADO** en cada fila y **0** en Vulnerables.
 
 | Ataque | Qué debe pasar |
 |---|---|

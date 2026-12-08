@@ -21,7 +21,7 @@ La entrega incluye:
 - Caso de aceptación de concurrencia de stock y pruebas automatizadas.
 - Diagramas UML, evidencias, guía de instalación y presentación.
 
-El modo demostración se validó con **40 de 40 comprobaciones** funcionales y de concurrencia. El script de SQL Server se validó con **19 de 19 comprobaciones** estáticas de objetos y reglas. La instancia local de SQL Server no pudo iniciarse por una restricción de permisos del servicio (`Acceso denegado`), por lo que la verificación en vivo de SQL Server queda documentada como paso pendiente en un entorno con privilegios de administrador.
+El modo demostración se validó con **40 de 40 comprobaciones** funcionales y de concurrencia. El script de SQL Server se validó con **19 de 19 comprobaciones** estáticas de objetos y reglas, y además se ejecutó en vivo sobre la instancia **JASS** de SQL Server: la base `ProyectoFInalDB` se creó completa y las **15 pruebas de ruptura** salieron bloqueadas (`Vulnerables = 0`). La aplicación web quedó conectada a esa base por IP y los cambios hechos desde la página se comprobaron directamente en la base.
 
 ## 2. Introducción
 
@@ -372,37 +372,35 @@ Además, `tools/pruebas_ruptura.py` intenta romper las reglas sin usar el flujo 
 
 Resultado: **19/19**.
 
-### 11.3 Limitación de la validación en vivo
+### 11.3 Validación en vivo en SQL Server
 
-La instancia local `MSSQL$SQLEXPRESS` no pudo iniciarse:
+La instancia original `MSSQL$SQLEXPRESS` no pudo iniciarse por permisos del servicio. Se instaló y configuró una instancia nueva llamada **JASS** sobre SQL Server, con datos en `E:\SQLServer2025`, puerto TCP **1433** y autenticación mixta.
 
-```text
-net start MSSQL$SQLEXPRESS
-Error de sistema 5. Acceso denegado.
-```
+Con esa instancia:
 
-El usuario pertenece al grupo Administradores, pero el token está filtrado por UAC y el servicio aplica una denegación explícita. Un arranque manual de `sqlservr.exe` también falló con `Operating system error 5 (Acceso denegado)` sobre la carpeta `DATA`. Por ello:
+- `database\ProyectoFInal.sql` se ejecutó completo sin errores.
+- Las 15 pruebas de ruptura salieron **BLOQUEADO** (`Vulnerables = 0`).
+- La aplicación web se conectó a `ProyectoFInalDB` y una orden creada desde la página se verificó con una consulta directa en la base.
+- Desde otra PC se puede abrir SSMS con el servidor `192.168.1.100,1433` y la cuenta `sa`.
 
-- El script SQL se validó de forma estática y por revisión de sintaxis.
-- El backend se validó de extremo a extremo con SQLite, que replica las reglas, disparadores y transacciones.
-- La ejecución en SQL Server queda documentada en la guía para un entorno con permisos efectivos.
+El detalle de la conexión está en [`guia_sqlserver.md`](guia_sqlserver.md).
 
 ## 12. Instalación y ejecución
 
-### Modo demostración
+### SQL Server + SSMS (modo principal)
 
 ```bat
-cd /d E:\ProyectoFInal
+sqlcmd -S .\JASS -E -C -f 65001 -i database\ProyectoFInal.sql
+```
+
+Configurar `.env` con `JASS_BACKEND=sqlserver` y el DSN apuntando a la IP del servidor (`192.168.1.100,1433`), y ejecutar `iniciar.bat`. Desde otra PC se abre SSMS con el servidor `192.168.1.100,1433` y la cuenta `sa`. Los detalles están en [`guia_sqlserver.md`](guia_sqlserver.md).
+
+### Modo demostración SQLite (opcional)
+
+```bat
+set JASS_BACKEND=sqlite
 iniciar.bat
 ```
-
-### Modo SQL Server
-
-```bat
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i database\ProyectoFInal.sql
-```
-
-Configurar `.env` con `JASS_BACKEND=sqlserver` y el DSN, y ejecutar `iniciar_sqlserver.bat`. Los detalles están en [`guia_sqlserver.md`](guia_sqlserver.md).
 
 ## 13. Conclusiones
 
@@ -432,7 +430,7 @@ Las credenciales se entregan por separado. No se muestran en la pantalla de inic
 
 | Requisito | Implementación | Evidencia |
 |---|---|---|
-| SQL Server 2022 | `database/ProyectoFInal.sql` | Verificación estática 19/19 |
+| SQL Server 2022 | `database/ProyectoFInal.sql` | Verificación estática 19/19 y ejecución en vivo en la instancia JASS |
 | Disparadores | 6 triggers de auditoría, estado y cierre | `03_disparadores.sql` |
 | Transacciones | `BEGIN TRAN` / `COMMIT` / `ROLLBACK` | Procedimientos de escritura |
 | Procedimientos almacenados | 18 procedimientos | `04`, `05`, `06` |

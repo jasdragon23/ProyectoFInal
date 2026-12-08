@@ -59,19 +59,30 @@ Render te da una URL pública tipo `https://proyectofinal-jass.onrender.com`. Es
 | Supervisor | `supervisor@industriasjass.mx` | `Super123*` |
 | Técnico | `TEC-001` | `Tecnico123*` |
 
+Cuentas de la base para conectarse con **SSMS**:
+
+| Uso | Login | Clave |
+|---|---|---|
+| Administrador de la base | `sa` | `Jass2026!Sa` |
+| Aplicación web | `jass_app` | `JassApp2026!` |
+
+Servidor en SSMS desde otra PC: `192.168.1.100,1433` (puerto TCP fijo).
+
 ## 4. Copia para USB (otra PC, con .venv)
 
-Hay una copia lista en `E:\ProyectoFInal_USB` con el proyecto y su `.venv`.
+Hay una copia lista en `E:\ProyectoFInal_USB` con el proyecto, su `.venv` y un `.env` que apunta al SQL Server de esta PC por IP (`192.168.1.100,1433`).
 
 1. Copia la carpeta `ProyectoFInal_USB` a tu USB (o cópiala tal cual a la otra PC).
-2. En la otra PC abre la carpeta y haz doble clic en **`iniciar.bat`**.
-3. Si abre en `http://127.0.0.1:5000`, listo.
+2. En la otra PC instala el **ODBC Driver 18 for SQL Server** si no lo tiene.
+3. Ajusta `.env` con la IP correcta de la PC donde corre SQL Server.
+4. Abre la carpeta y haz doble clic en **`iniciar.bat`**.
+5. Si abre en `http://127.0.0.1:5000`, listo. También puedes conectar **SSMS** a la misma IP para ver la base en vivo.
 
 Notas:
 
 - El `.venv` copiado funciona mejor si la carpeta queda en la **misma ruta** `E:\ProyectoFInal`. Si la USB tiene otra letra (por ejemplo `F:`), puede fallar.
 - Si falla al iniciar, borra la carpeta `.venv` de la copia y vuelve a ejecutar `iniciar.bat`: crea el entorno de nuevo (necesita internet solo esa primera vez) e instala lo de `requirements.txt`.
-- La base demo (`data\jass_demo.db`) ya viene en la copia, así que arranca con los datos de prueba sin tocar SQL Server.
+- Si no hay SQL Server disponible en la red, cambia en `.env` a `JASS_BACKEND=sqlite` y usa la base demo incluida (`data\jass_demo.db`).
 
 ## 5. Diagramas en draw.io
 

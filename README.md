@@ -2,11 +2,33 @@
 
 Sistema de mantenimiento industrial para **Industrias Jass**. Cubre el ciclo completo de una orden de trabajo: apertura, asignación a un técnico activo, documentación de la intervención, consumo de repuestos y cierre, con auditoría, cifrado y control de acceso por perfil.
 
-El proyecto entrega **una aplicación Flask**, un **frontend Tabler** adaptado y un **script único para SQL Server 2022**. Incluye además un modo demostración con SQLite que replica las reglas de negocio y permite ejecutar todo sin instalar SQL Server.
+El proyecto entrega **una aplicación Flask**, un **frontend Tabler** adaptado y un **script único para SQL Server 2022** que se ejecuta desde **SSMS** o `sqlcmd`. Incluye además un modo demostración con SQLite que replica las reglas de negocio y permite ejecutar todo sin instalar SQL Server.
 
-## Inicio rápido (modo demostración)
+## Inicio rápido con SQL Server y SSMS
 
-Requisitos: Windows y Python 3.12 o superior.
+Requisitos: SQL Server (2022 o superior), SQL Server Management Studio (SSMS), Python 3.12 o superior y el driver **ODBC Driver 18 for SQL Server**.
+
+### 1. Crear la base (en la PC donde está SQL Server)
+
+```bat
+cd /d E:\ProyectoFInal
+sqlcmd -S .\JASS -E -C -f 65001 -i database\ProyectoFInal.sql
+```
+
+El script es único e idempotente: crea `ProyectoFInalDB`, el esquema `jass`, tablas, vistas, procedimientos, disparadores, seguridad, datos de prueba y al final corre el caso de aceptación, los planes, la verificación y las pruebas de ruptura.
+
+### 2. Configurar `.env`
+
+```ini
+JASS_BACKEND=sqlserver
+JASS_SQLSERVER_DSN=DRIVER={ODBC Driver 18 for SQL Server};SERVER=192.168.1.100,1433;DATABASE=ProyectoFInalDB;UID=jass_app;PWD=JassApp2026!;TrustServerCertificate=yes;Encrypt=yes
+JASS_HOST=0.0.0.0
+JASS_PORT=5000
+```
+
+Cambia `192.168.1.100` por la IP de la PC donde corre SQL Server.
+
+### 3. Arrancar la aplicación
 
 ```bat
 cd /d E:\ProyectoFInal
@@ -17,6 +39,35 @@ El arranque crea el entorno virtual si no existe, instala las dependencias, abre
 
 ```bat
 E:\ProyectoFInal\.venv\Scripts\python.exe E:\ProyectoFInal\app.py
+```
+
+### 4. Ver los cambios en SSMS (desde otra PC)
+
+1. Abre **SSMS** en la otra PC.
+2. Conéctate con:
+   - **Server type:** Database Engine
+   - **Server name:** `192.168.1.100,1433` (IP de la PC servidor, puerto 1433)
+   - **Authentication:** SQL Server Authentication
+   - **Login:** `sa` · **Password:** `Jass2026!Sa`
+3. Abre la base `ProyectoFInalDB` → `Tables` → `jass.Ordenes` → clic derecho → **Select Top 1000 Rows**.
+4. Haz una operación en la página web (abre una orden, asígnala, etc.) y refresca la consulta en SSMS para ver el cambio.
+
+También puedes usar la cuenta de la aplicación (`jass_app` / `JassApp2026!`), pero tiene permisos limitados: no puede leer `Usuarios` ni las notas cifradas.
+
+### 5. Red y firewall
+
+- En la PC servidor debe existir una regla de entrada para **TCP 1433** (en este equipo ya se creó).
+- Ambas PC deben estar en la misma red (Wi-Fi/LAN). Si están en redes distintas, usa VPN o reenvía el puerto **1433** en el router.
+- La IP local de esta PC es **192.168.1.100** (compruébala con `ipconfig`; puede cambiar).
+- Por seguridad, no expongas el puerto 1433 a internet abierta sin una VPN: es una base con credenciales de demostración.
+
+### Modo demostración con SQLite (opcional)
+
+Si no hay SQL Server disponible, el sistema puede correr con SQLite:
+
+```bat
+set JASS_BACKEND=sqlite
+iniciar.bat
 ```
 
 ### Cuentas de acceso
@@ -40,11 +91,11 @@ Las credenciales de demostración se entregan por separado: no se muestran en la
 **Desde una USB**
 
 1. Copie la carpeta completa del proyecto en la USB, salvo `.venv\` (el entorno virtual guarda rutas absolutas de esta PC y no se puede reutilizar en otra).
-2. En la otra PC instale Python 3.12 o superior, conecte la USB y copie la carpeta al disco local (por ejemplo `C:\ProyectoFInal`).
-3. Ejecute `iniciar.bat`: crea el entorno virtual, instala `requirements.txt` y abre `http://127.0.0.1:5000`.
-4. Si lleva `data\jass_demo.db`, lleve también `data\.secret_key` y `data\.notas.key`; sin esas llaves las notas cifradas no se pueden leer. Si no las lleva, el sistema crea una base demo nueva con los datos de prueba.
+2. En la otra PC instale Python 3.12 o superior y el **ODBC Driver 18 for SQL Server**, conecte la USB y copie la carpeta al disco local (por ejemplo `E:\ProyectoFInal`).
+3. Ajuste `.env` con la IP de la PC donde corre SQL Server.
+4. Ejecute `iniciar.bat`: crea el entorno virtual, instala `requirements.txt` y abre `http://127.0.0.1:5000`.
 
-El modo SQL Server es opcional en la otra PC: requiere SQL Server 2022, ejecutar `database\ProyectoFInal.sql` y configurar `.env` (ver [`docs/guia_sqlserver.md`](docs/guia_sqlserver.md)).
+La copia lista para USB (`E:\ProyectoFInal_USB`) ya incluye su `.venv` y un `.env` apuntando al SQL Server de esta PC por IP. En la otra PC también puedes abrir **SSMS** y conectarte a esa misma IP para ver la base en vivo (ver [`docs/guia_sqlserver.md`](docs/guia_sqlserver.md)).
 
 ### Permisos por perfil
 
@@ -80,30 +131,15 @@ Con existencia inicial **3** del repuesto `ROD-6205`, dos técnicos cierran simu
 
 El caso está automatizado en `tools/smoke_test.py` y en `database/ProyectoFInal.sql`. La prueba local terminó con **40 de 40 comprobaciones correctas**.
 
-## Modo SQL Server 2022 (entrega oficial)
+## Detalle del modo SQL Server
 
-El script `database/ProyectoFInal.sql` crea la base `ProyectoFInalDB`, el esquema `jass`, 13 tablas, 8 vistas, 18 procedimientos, 6 disparadores, la secuencia de folios, índices, permisos y datos de prueba.
-
-```bat
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i E:\ProyectoFInal\database\ProyectoFInal.sql
-```
-
-Después configure `.env`:
-
-```ini
-JASS_BACKEND=sqlserver
-JASS_SQLSERVER_DSN=DRIVER={ODBC Driver 18 for SQL Server};SERVER=.\SQLEXPRESS;DATABASE=ProyectoFInalDB;UID=jass_app;PWD=JassApp2026!;TrustServerCertificate=yes;Encrypt=yes
-```
-
-Y ejecute:
+El script `database/ProyectoFInal.sql` crea la base `ProyectoFInalDB`, el esquema `jass`, 13 tablas, 8 vistas, 18 procedimientos, 6 disparadores, la secuencia de folios, índices, permisos y datos de prueba. En este equipo se ejecuta sobre la instancia `JASS` (SQL Server) y se administra con **SSMS**.
 
 ```bat
-iniciar_sqlserver.bat
+sqlcmd -S .\JASS -E -C -f 65001 -i E:\ProyectoFInal\database\ProyectoFInal.sql
 ```
 
-La guía completa (requisitos, inicio del servicio, verificación, planes de ejecución y solución de problemas) está en [`docs/guia_sqlserver.md`](docs/guia_sqlserver.md).
-
-> En el equipo de desarrollo el servicio `MSSQL$SQLEXPRESS` está bloqueado por políticas locales de acceso. Por eso la demostración ejecutable usa SQLite; el script de SQL Server se validó de forma estática y está listo para ejecutarse en una instancia con permisos de administrador.
+La guía completa (requisitos, SSMS, conexión por IP, verificación, planes de ejecución y solución de problemas) está en [`docs/guia_sqlserver.md`](docs/guia_sqlserver.md).
 
 ## Estructura del proyecto
 

@@ -151,7 +151,7 @@ BEGIN TRY
     DECLARE @IdInactivo INT, @IdOrdenAbierta INT, @IdOrdenAjena INT;
     IF NOT EXISTS (SELECT 1 FROM jass.Tecnicos WHERE Correo = 'inactivo.prueba@industriasjass.mx')
         INSERT jass.Tecnicos (Codigo, Nombre, Correo, Especialidad, Activo)
-        VALUES ('TEC-9099', N'Tecnico inactivo de prueba', 'inactivo.prueba@industriasjass.mx', N'General', 0);
+        VALUES ('TEC-909', N'Tecnico inactivo de prueba', 'inactivo.prueba@industriasjass.mx', N'General', 0);
     SELECT @IdInactivo = IdTecnico FROM jass.Tecnicos WHERE Correo = 'inactivo.prueba@industriasjass.mx';
     SELECT TOP (1) @IdOrdenAbierta = IdOrden FROM jass.Ordenes WHERE Estado = 'Abierta' ORDER BY IdOrden;
     EXEC jass.usp_AsignarTecnico @IdOrden = @IdOrdenAbierta, @IdTecnico = @IdInactivo, @IdUsuarioSesion = 2;
@@ -166,20 +166,25 @@ END CATCH;
 GO
 
 BEGIN TRY
-    DECLARE @IdOrdenNueva INT;
+    DECLARE @IdOrdenNueva INT, @EstadoNuevo VARCHAR(15), @TecnicoNuevo INT;
     EXEC jass.usp_AbrirOrden
         @IdEquipo = 6,
         @Prioridad = 2,
-        @Descripcion = N'Intento de un tecnico',
+        @Descripcion = N'Reporte de falla de un tecnico',
         @IdUsuarioSesion = 3,
         @IdOrdenOut = @IdOrdenNueva OUTPUT;
-    INSERT #Ruptura (Prueba, Resultado, Detalle)
-    VALUES (N'El tecnico abre una orden', N'VULNERABLE', N'Lidia pudo abrir una orden.');
+    SELECT @EstadoNuevo = Estado, @TecnicoNuevo = IdTecnico FROM jass.Ordenes WHERE IdOrden = @IdOrdenNueva;
+    IF @EstadoNuevo = 'Abierta' AND @TecnicoNuevo IS NULL
+        INSERT #Ruptura (Prueba, Resultado, Detalle)
+        VALUES (N'Tecnico reporta falla sin asignarse', N'BLOQUEADO', N'La orden queda Abierta y sin tecnico.');
+    ELSE
+        INSERT #Ruptura (Prueba, Resultado, Detalle)
+        VALUES (N'Tecnico reporta falla sin asignarse', N'VULNERABLE', CONCAT(N'Estado=', @EstadoNuevo, N' Tecnico=', @TecnicoNuevo));
 END TRY
 BEGIN CATCH
     IF XACT_STATE() <> 0 ROLLBACK;
     INSERT #Ruptura (Prueba, Resultado, Detalle)
-    VALUES (N'El tecnico abre una orden', N'BLOQUEADO', ERROR_MESSAGE());
+    VALUES (N'Tecnico reporta falla sin asignarse', N'BLOQUEADO', ERROR_MESSAGE());
 END CATCH;
 GO
 

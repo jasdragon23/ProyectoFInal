@@ -61,7 +61,7 @@ def cargar_env(ruta):
 
 cargar_env(os.path.join(BASE_DIR, ".env"))
 
-DB_BACKEND = os.environ.get("JASS_BACKEND", "sqlite").strip().lower()
+DB_BACKEND = os.environ.get("JASS_BACKEND", "sqlserver").strip().lower()
 SQLITE_PATH = os.environ.get("JASS_DB_PATH", os.path.join(DATA_DIR, "jass_demo.db"))
 SQLSERVER_DSN = os.environ.get(
     "JASS_SQLSERVER_DSN",
