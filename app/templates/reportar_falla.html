@@ -23,7 +23,7 @@
           <select class="form-select" id="id_equipo" name="id_equipo" required>
             <option value="">Seleccione un equipo</option>
             {% for equipo in equipos %}
-            <option value="{{ equipo.id_equipo }}">{{ equipo.codigo }} · {{ equipo.nombre }} ({{ equipo.area }})</option>
+            <option value="{{ equipo.id_equipo }}">{{ equipo.codigo }} · {{ equipo.nombre }} ({{ equipo.area }}){% if equipo.ordenes_abiertas %} · con orden activa{% endif %}</option>
             {% endfor %}
           </select>
         </div>
@@ -44,7 +44,7 @@
       <a class="btn btn-outline-secondary ms-2" href="{{ url_for('tablero') }}">Cancelar</a>
     </form>
     {% else %}
-    <div class="jass-empty">Todos los equipos ya tienen una orden activa. Avísale al supervisor.</div>
+    <div class="jass-empty">No hay equipos registrados. Avísale al supervisor.</div>
     {% endif %}
   </div>
 </div>

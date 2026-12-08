@@ -329,7 +329,7 @@ def ordenes():
     areas = STORE.list_areas()
     equipos = []
     if perfil_de(usuario) in (1, 2):
-        equipos = [e for e in STORE.list_equipos() if e["ordenes_abiertas"] == 0]
+        equipos = STORE.list_equipos()
     return render_template("ordenes.html", ordenes=lista, areas=areas, equipos=equipos, tecnicos=STORE.list_tecnicos(solo_activos=True), conteos=conteos, filtros={
         "estado": estado or "", "area": id_area or "", "q": busqueda or "",
     })
@@ -436,7 +436,7 @@ def reportar_falla():
         except ReglaError as exc:
             flash(str(exc), "danger")
         return redirect(url_for("reportar_falla"))
-    equipos = [e for e in STORE.list_equipos() if e["ordenes_abiertas"] == 0]
+    equipos = STORE.list_equipos()
     return render_template("reportar_falla.html", equipos=equipos)
 
 
