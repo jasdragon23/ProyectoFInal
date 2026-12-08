@@ -453,3 +453,4 @@ Las credenciales se entregan por separado. No se muestran en la pantalla de inic
 | Datos de prueba | 20 órdenes y catálogos | `08a`, `08b` |
 | Instrucciones | README + guía | `README.md`, `guia_sqlserver.md` |
 | Evidencias | Capturas y resultados | `docs/evidencias.md` |
+
