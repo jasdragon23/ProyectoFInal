@@ -536,6 +536,21 @@ option, optgroup { color: #16202a; background: #ffffff; }
 .jass-hay { white-space: nowrap; }
 .jass-hay-bajo { color: #f87171 !important; }
 .jass-filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.jass-code-group { display: flex; align-items: stretch; }
+.jass-code-prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--jass-surface-2);
+  border: 1px solid var(--jass-line);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  font-family: Consolas, "Segoe UI Mono", monospace;
+  font-weight: 700;
+  color: var(--jass-ink-soft);
+}
+.jass-code-group .form-control { border-radius: 0 8px 8px 0; }
+.jass-code-num { max-width: 110px; }
 .jass-assign-form { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .jass-assign-select { width: 132px; flex: 0 0 132px; }
 .jass-stock-form { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }

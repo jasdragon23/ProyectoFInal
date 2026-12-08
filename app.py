@@ -2537,8 +2537,12 @@ def tecnicos():
 @solo(1)
 def tecnico_guardar():
     usuario = usuario_actual()
+    datos = request.form.to_dict()
+    numero = (datos.get("codigo_numero") or "").strip()
+    if numero:
+        datos["codigo"] = "TEC-" + numero.zfill(3)
     try:
-        STORE.save_tecnico(usuario, request.form)
+        STORE.save_tecnico(usuario, datos)
         flash("Técnico guardado correctamente.", "success")
     except ReglaError as exc:
         flash(str(exc), "danger")
