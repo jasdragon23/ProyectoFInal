@@ -7,10 +7,6 @@
   <div>
     <h1>Tablero operativo</h1>
   </div>
-  <div class="jass-toolbar">
-    {% if usuario.id_perfil in (1, 2) %}<a class="btn btn-outline-secondary" href="{{ url_for('reportes') }}">Ver reportes</a>{% endif %}
-    <a class="btn btn-primary" href="{{ url_for('ordenes') }}">Ir a órdenes</a>
-  </div>
 </div>
 
 <div class="jass-stats">
@@ -44,9 +40,8 @@
 <div class="row g-3">
   <div class="col-lg-8">
     <div class="jass-card h-100">
-      <div class="card-header d-flex justify-content-between align-items-center">
+      <div class="card-header">
         <h2>Órdenes recientes</h2>
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('ordenes') }}">Ver todas</a>
       </div>
       <div class="table-responsive">
         <table class="table jass-table">
@@ -91,11 +86,6 @@
           </tbody>
         </table>
       </div>
-      {% if usuario.id_perfil in (1, 2) %}
-      <div class="card-body pt-0">
-        <a class="btn btn-sm btn-outline-secondary w-100" href="{{ url_for('repuestos') }}">Abrir inventario</a>
-      </div>
-      {% endif %}
     </div>
   </div>
 </div>
