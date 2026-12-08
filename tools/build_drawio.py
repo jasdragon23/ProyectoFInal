@@ -179,3 +179,4 @@ if __name__ == "__main__":
     estados_orden()
     secuencia_stock()
     arquitectura()
+
