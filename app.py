@@ -144,6 +144,16 @@ def texto(valor, campo, maximo=200, obligatorio=True):
     return limpio
 
 
+def nombre_cuenta_valido(valor, campo="Nombre completo"):
+    nombre = re.sub(r"\s+", " ", texto(valor, campo, 100))
+    compacto = re.sub(r"[\s_\-.]", "", nombre).upper()
+    if re.fullmatch(r"(TEC|TECNICO)?\d+", compacto):
+        raise ReglaError("El nombre no puede ser un ID (por ejemplo TEC-001). Escriba su nombre completo.")
+    if not re.search(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}", nombre):
+        raise ReglaError("El nombre debe contener letras.")
+    return nombre
+
+
 def codigo_tecnico(valor):
     codigo = texto(valor, "ID del técnico", 20).upper()
     if re.fullmatch(r"TECNICO\d+", codigo):
@@ -1370,7 +1380,7 @@ class SqliteEscrituras(SqliteStore):
     def save_tecnico(self, usuario, datos):
         exigir_perfil(usuario, 1)
         id_tecnico = int(datos.get("id_tecnico") or 0)
-        nombre = texto(datos.get("nombre"), "Nombre del técnico", 100)
+        nombre = nombre_cuenta_valido(datos.get("nombre"), "Nombre del técnico")
         codigo = codigo_tecnico(datos.get("codigo"))
         correo = texto(datos.get("correo"), "Correo", 150).lower()
         especialidad = texto(datos.get("especialidad"), "Especialidad", 80, obligatorio=False)
@@ -1469,7 +1479,7 @@ class SqliteEscrituras(SqliteStore):
     def save_usuario(self, usuario, datos):
         exigir_perfil(usuario, 1)
         id_usuario = int(datos.get("id_usuario") or 0)
-        nombre = texto(datos.get("nombre"), "Nombre del usuario", 100)
+        nombre = nombre_cuenta_valido(datos.get("nombre"), "Nombre del usuario")
         correo = texto(datos.get("correo"), "Correo", 150).lower()
         id_perfil = entero(datos.get("id_perfil"), "Perfil", 1, 3)
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
@@ -1528,7 +1538,7 @@ class SqliteEscrituras(SqliteStore):
                 )
 
     def registrar_cuenta(self, nombre, correo, clave):
-        nombre = texto(nombre, "Nombre completo", 100)
+        nombre = nombre_cuenta_valido(nombre)
         correo = texto(correo, "Correo", 150).lower()
         clave = clave or ""
         if "@" not in correo or "." not in correo.rsplit("@", 1)[-1]:
@@ -1538,6 +1548,8 @@ class SqliteEscrituras(SqliteStore):
         with self._write("REGISTRO") as con:
             if con.execute("SELECT 1 FROM usuarios WHERE lower(correo) = lower(?)", (correo,)).fetchone():
                 raise ReglaError("Ya existe una cuenta con ese correo.")
+            if con.execute("SELECT 1 FROM tecnicos WHERE upper(codigo) = upper(?)", (nombre,)).fetchone():
+                raise ReglaError("El nombre no puede ser un ID de técnico ya registrado.")
             tecnico = con.execute("SELECT * FROM tecnicos WHERE lower(correo) = lower(?)", (correo,)).fetchone()
             if tecnico:
                 if not tecnico["activo"]:
@@ -1548,6 +1560,12 @@ class SqliteEscrituras(SqliteStore):
                 codigo = tecnico["codigo"]
                 nombre_cuenta = tecnico["nombre"]
             else:
+                if con.execute(
+                    "SELECT 1 FROM usuarios WHERE lower(trim(nombre)) = lower(?) "
+                    "UNION ALL SELECT 1 FROM tecnicos WHERE lower(trim(nombre)) = lower(?)",
+                    (nombre, nombre),
+                ).fetchone():
+                    raise ReglaError("Ya existe una cuenta con ese nombre.")
                 codigo = siguiente_codigo_tecnico(con)
                 con.execute(
                     "INSERT INTO tecnicos (codigo, nombre, correo, especialidad, activo) VALUES (?,?,?,?,1)",
@@ -1893,7 +1911,7 @@ class SqlServerStore:
         exigir_perfil(usuario, 1)
         id_tecnico = int(datos.get("id_tecnico") or 0) or None
         codigo = codigo_tecnico(datos.get("codigo"))
-        nombre = texto(datos.get("nombre"), "Nombre del técnico", 100)
+        nombre = nombre_cuenta_valido(datos.get("nombre"), "Nombre del técnico")
         correo = texto(datos.get("correo"), "Correo", 150).lower()
         especialidad = texto(datos.get("especialidad"), "Especialidad", 80, obligatorio=False)
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
@@ -1949,7 +1967,7 @@ class SqlServerStore:
     def save_usuario(self, usuario, datos):
         exigir_perfil(usuario, 1)
         id_usuario = int(datos.get("id_usuario") or 0) or None
-        nombre = texto(datos.get("nombre"), "Nombre del usuario", 100)
+        nombre = nombre_cuenta_valido(datos.get("nombre"), "Nombre del usuario")
         correo = texto(datos.get("correo"), "Correo", 150).lower()
         id_perfil = entero(datos.get("id_perfil"), "Perfil", 1, 3)
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
@@ -1966,7 +1984,7 @@ class SqlServerStore:
         )
 
     def registrar_cuenta(self, nombre, correo, clave):
-        nombre = texto(nombre, "Nombre completo", 100)
+        nombre = nombre_cuenta_valido(nombre)
         correo = texto(correo, "Correo", 150).lower()
         clave = clave or ""
         if "@" not in correo or "." not in correo.rsplit("@", 1)[-1]:
