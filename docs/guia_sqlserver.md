@@ -96,6 +96,31 @@ New-NetFirewallRule -DisplayName "ProyectoFInal SQL 1433" -Direction Inbound -Lo
 
 **Fuera de la red local**: reenvía el puerto 1433 en el router hacia esta PC o usa una VPN. No dejes el puerto abierto a internet sin VPN.
 
+### Mantener estables la IP y el puerto
+
+**Puerto 1433**: ya está fijo en la configuración de SQL Server (`IPAll` → TCP Port = 1433, TCP Dynamic Ports vacío). Compruébalo desde SSMS:
+
+```sql
+SELECT local_net_address, local_tcp_port
+FROM sys.dm_exec_connections
+WHERE session_id = @@SPID;
+```
+
+No cambies TCP/IP a puerto dinámico y evita iniciar otra instancia de SQL Server que quiera usar 1433.
+
+**IP local** (`192.168.1.100`): por DHCP puede cambiar al reiniciar el router. Dos formas de fijarla:
+
+1. **Reserva DHCP en el router (recomendada)**: entra a `http://192.168.1.1`, busca la MAC de la PC (`ipconfig /all`) y asígnale siempre la misma IP. No hay que tocar Windows.
+2. **IP estática en Windows**: Configuración → Red e Internet → Ethernet → Asignación de IP → Manual:
+   - IPv4: `192.168.1.100`
+   - Máscara: `255.255.255.0`
+   - Puerta de enlace: `192.168.1.1`
+   - DNS: `8.8.8.8`, `8.8.4.4`
+
+   Elige una IP fuera del rango DHCP del router para no chocar con otro equipo.
+
+**IP pública** (si otra PC entra desde otra red): el proveedor puede cambiarla; usa un DNS dinámico (DuckDNS, No-IP) y reenvía el puerto 1433 en el router. Para la misma red local no hace falta.
+
 ## 6. Ver cómo cambian los datos en SSMS
 
 1. En SSMS, abre `ProyectoFInalDB` → **Tables** → clic derecho en `jass.Ordenes` → **Select Top 1000 Rows**.
