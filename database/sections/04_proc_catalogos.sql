@@ -154,7 +154,23 @@ BEGIN
         IF EXISTS (SELECT 1 FROM jass.Usuarios WHERE Correo = @Correo)
             THROW 50004, N'Ya existe una cuenta con ese correo.', 1;
 
+        SET @Nombre = LTRIM(RTRIM(@Nombre));
+
+        DECLARE @NombreCompacto NVARCHAR(100) =
+            UPPER(REPLACE(REPLACE(REPLACE(REPLACE(@Nombre, N' ', N''), N'-', N''), N'_', N''), N'.', N''));
+
+        IF @NombreCompacto NOT LIKE N'%[^0-9]%'
+           OR (@NombreCompacto LIKE N'TEC[0-9]%' AND SUBSTRING(@NombreCompacto, 4, 100) NOT LIKE N'%[^0-9]%')
+           OR (@NombreCompacto LIKE N'TECNICO[0-9]%' AND SUBSTRING(@NombreCompacto, 8, 100) NOT LIKE N'%[^0-9]%')
+           OR EXISTS (SELECT 1 FROM jass.Tecnicos WHERE UPPER(Codigo) = UPPER(@Nombre))
+            THROW 50009, N'El nombre no puede ser un ID (por ejemplo TEC-001). Escriba su nombre completo.', 1;
+
         DECLARE @IdTecnico INT = (SELECT IdTecnico FROM jass.Tecnicos WHERE Correo = @Correo);
+
+        IF @IdTecnico IS NULL
+           AND (EXISTS (SELECT 1 FROM jass.Usuarios WHERE LOWER(LTRIM(RTRIM(Nombre))) = LOWER(@Nombre))
+             OR EXISTS (SELECT 1 FROM jass.Tecnicos WHERE LOWER(LTRIM(RTRIM(Nombre))) = LOWER(@Nombre)))
+            THROW 50010, N'Ya existe una cuenta con ese nombre.', 1;
 
         IF @IdTecnico IS NOT NULL
         BEGIN
@@ -168,10 +184,13 @@ BEGIN
         END
         ELSE
         BEGIN
-            DECLARE @Numero INT = 6001;
-            WHILE EXISTS (SELECT 1 FROM jass.Tecnicos WHERE Codigo = 'TEC-' + RIGHT('0000' + CAST(@Numero AS VARCHAR(4)), 4))
+            DECLARE @Numero INT = 1;
+            WHILE @Numero <= 999
+              AND EXISTS (SELECT 1 FROM jass.Tecnicos WHERE Codigo = 'TEC-' + RIGHT('000' + CAST(@Numero AS VARCHAR(3)), 3))
                 SET @Numero += 1;
-            SET @CodigoTecnico = 'TEC-' + RIGHT('0000' + CAST(@Numero AS VARCHAR(4)), 4);
+            IF @Numero > 999
+                THROW 50011, N'No hay IDs de técnico disponibles.', 1;
+            SET @CodigoTecnico = 'TEC-' + RIGHT('000' + CAST(@Numero AS VARCHAR(3)), 3);
 
             INSERT jass.Tecnicos (Codigo, Nombre, Correo, Especialidad, Activo)
             VALUES (@CodigoTecnico, @Nombre, @Correo, N'General', 1);

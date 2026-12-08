@@ -110,10 +110,10 @@ El caso de aceptación usa dos hilos (Lidia y Alejandro). Cada uno intenta consu
 
 ```bat
 E:\ProyectoFInal\.venv\Scripts\python.exe E:\ProyectoFInal\tools\pruebas_ruptura.py
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d ProyectoFInalDB -i database\ProyectoFInal.sql
+sqlcmd -S .\JASS -E -C -f 65001 -i database\ProyectoFInal.sql
 ```
 
-Resultado local: **32 de 32 bloqueadas**. Intenta entrar con `tecnico1` y `tecnico2` (deben fallar; el ID correcto es `TEC-###`), cerrar una orden con un `UPDATE` directo, bajar la existencia a -5, consumir 0, inventar un estado, abrir una segunda orden activa del mismo equipo, escalar privilegios desde el registro de cuentas, cerrar una orden ajena y volver con el botón Atrás después de cerrar sesión. La guía completa está en [pruebas_profesor.md](pruebas_profesor.md).
+Resultado local: **32 de 32 bloqueadas**. En SQL Server (instancia `JASS`): **15 de 15 bloqueadas**, `Vulnerables = 0`. Intenta entrar con `tecnico1` y `tecnico2` (deben fallar; el ID correcto es `TEC-###`), cerrar una orden con un `UPDATE` directo, bajar la existencia a -5, consumir 0, inventar un estado, abrir una segunda orden activa del mismo equipo, escalar privilegios desde el registro de cuentas, cerrar una orden ajena y volver con el botón Atrás después de cerrar sesión. La guía completa está en [pruebas_profesor.md](pruebas_profesor.md).
 
 ## 3. Verificación del script SQL Server
 
@@ -125,22 +125,22 @@ E:\ProyectoFInal\.venv\Scripts\python.exe E:\ProyectoFInal\tools\verificar_scrip
 
 Resultado: **19 de 19**. Revisa base y esquema, las siete entidades, usuarios, notas fragmentadas, secuencia de folios, auditoría, flujo de estados, cierre documentado, consumo positivo, concurrencia, `TRY/CATCH`, reportes, AES-256, permisos, índices, datos de prueba, contexto de sesión, hash de contraseñas y vistas con `JOIN`.
 
-En una instancia con permisos de administrador:
+Ejecución real en SQL Server (instancia `JASS`, SSMS/sqlcmd):
 
 ```bat
-sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i E:\ProyectoFInal\database\ProyectoFInal.sql
+sqlcmd -S .\JASS -E -C -f 65001 -i E:\ProyectoFInal\database\ProyectoFInal.sql
 ```
 
-Todo va en ese solo archivo: al final corren el caso de aceptación (sección 14), los planes (15), la verificación (16) y las pruebas de ruptura (17).
+Todo va en ese solo archivo: al final corren el caso de aceptación (sección 14), los planes (15), la verificación (16) y las pruebas de ruptura (17). La salida completa quedó en `docs\evidencias\ejecucion_sqlserver.txt`.
 
-El caso de aceptación en SQL Server debe dejar `ROD-6205` en **1**, la orden de Lidia en `Cerrada` y la de Alejandro en `Asignada`, con el error 50013 en `jass.Errores`.
+El caso de aceptación en SQL Server deja `ROD-6205` en **1**, la orden de Lidia en `Cerrada` y la de Alejandro en `Asignada`, con el error 50013 en `jass.Errores`.
 
-## 4. Limitación de la instancia local
+## 4. SQL Server en vivo
 
-El servicio `MSSQL$SQLEXPRESS` no pudo iniciarse en este equipo:
+La instancia original `MSSQL$SQLEXPRESS` no arrancaba por permisos. Se instaló y configuró una instancia nueva **JASS** (SQL Server, datos en `E:\SQLServer2025`, puerto TCP **1433**, autenticación mixta) y la base `ProyectoFInalDB` se creó ejecutando el script único.
 
-```text
-Error de sistema 5. Acceso denegado.
-```
+- **SSMS** instalado en `E:\SSMS` (`E:\SSMS\Common7\IDE\SSMS.exe`).
+- Conexión desde otra PC: servidor **`192.168.1.100,1433`**, autenticación SQL, usuario **`sa`** / `Jass2026!Sa`.
+- La aplicación web corre contra esa base (`http://127.0.0.1:5000`, también accesible por IP en la red local) y una orden creada desde la página se comprobó con una consulta directa en la base.
 
-La cuenta no tiene permiso efectivo sobre el servicio ni sobre la carpeta `DATA` de la instancia. Por eso la evidencia ejecutable es el modo SQLite, que replica las mismas reglas, y el script de SQL Server queda validado de forma estática. La puesta en marcha en una instancia con permisos está en [guia_sqlserver.md](guia_sqlserver.md).
+La guía está en [guia_sqlserver.md](guia_sqlserver.md).

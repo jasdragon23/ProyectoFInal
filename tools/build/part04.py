@@ -364,10 +364,19 @@ class SqliteEscrituras(SqliteStore):
             raise ReglaError("El correo no tiene un formato válido.")
         if len(clave) < 8:
             raise ReglaError("La contraseña debe tener al menos 8 caracteres.")
+        compacto = re.sub(r"[\s\-_.]", "", nombre).upper()
+        if not re.search(r"[^0-9]", compacto) or re.fullmatch(r"(?:TECNICO|TEC)\d+", compacto):
+            raise ReglaError("El nombre no puede ser un ID (por ejemplo TEC-001). Escriba su nombre completo.")
         with self._write("REGISTRO") as con:
             if con.execute("SELECT 1 FROM usuarios WHERE lower(correo) = lower(?)", (correo,)).fetchone():
                 raise ReglaError("Ya existe una cuenta con ese correo.")
             tecnico = con.execute("SELECT * FROM tecnicos WHERE lower(correo) = lower(?)", (correo,)).fetchone()
+            if not tecnico and con.execute(
+                "SELECT 1 FROM usuarios WHERE lower(trim(nombre)) = lower(?) "
+                "UNION SELECT 1 FROM tecnicos WHERE lower(trim(nombre)) = lower(?)",
+                (nombre, nombre),
+            ).fetchone():
+                raise ReglaError("Ya existe una cuenta con ese nombre.")
             if tecnico:
                 if not tecnico["activo"]:
                     raise ReglaError("El técnico asociado a ese correo está inactivo. Contacte al administrador.")
