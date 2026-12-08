@@ -30,6 +30,15 @@
           {% endfor %}
         </select>
       </div>
+      {% if editar and editar.id_tecnico %}
+      <div>
+        <label class="form-label" for="codigo_tecnico_usuario">ID del técnico</label>
+        <div class="jass-code-group">
+          <span class="jass-code-prefix">TEC-</span>
+          <input class="form-control jass-code-num" id="codigo_tecnico_usuario" name="codigo_numero" inputmode="numeric" maxlength="3" value="{{ editar.codigo[4:] if editar.codigo else '' }}" placeholder="001" pattern="[0-9]{3}" title="Solo 3 números, por ejemplo 001" required>
+        </div>
+      </div>
+      {% endif %}
       <div class="span-2">
         <label class="form-label" for="clave_usuario">Contraseña {{ '(dejar vacío para conservar)' if editar else '' }}</label>
         <input class="form-control" id="clave_usuario" name="clave" type="password" minlength="8" {{ '' if editar else 'required' }} autocomplete="new-password">

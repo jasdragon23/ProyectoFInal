@@ -739,6 +739,7 @@ CREATE PROCEDURE jass.usp_GuardarUsuario
     @ClaveHash VARCHAR(255) = NULL,
     @IdPerfil TINYINT,
     @IdTecnico INT = NULL,
+    @CodigoTecnico VARCHAR(20) = NULL,
     @Activo BIT,
     @IdUsuarioSesion INT,
     @IdUsuarioOut INT OUTPUT
@@ -757,15 +758,26 @@ BEGIN
 
         IF @IdPerfil = 3
         BEGIN
-            SELECT @IdTecnico = IdTecnico
-            FROM jass.Tecnicos
-            WHERE Correo = @Correo AND Activo = 1;
-
             IF @IdTecnico IS NULL
-                THROW 50003, N'El usuario técnico debe coincidir con el correo de un técnico activo.', 1;
-        END
+                SELECT @IdTecnico = IdTecnico FROM jass.Tecnicos WHERE Correo = @Correo;
 
-        IF @IdPerfil <> 3
+            IF NOT EXISTS (SELECT 1 FROM jass.Tecnicos WHERE IdTecnico = @IdTecnico AND Activo = 1)
+                THROW 50003, N'El usuario técnico debe estar ligado a un técnico activo.', 1;
+
+            IF @CodigoTecnico IS NOT NULL AND LTRIM(RTRIM(@CodigoTecnico)) <> ''
+            BEGIN
+                SET @CodigoTecnico = UPPER(LTRIM(RTRIM(@CodigoTecnico)));
+
+                IF @CodigoTecnico NOT LIKE 'TEC-[0-9][0-9][0-9]'
+                    THROW 50007, N'El ID del técnico debe tener el formato TEC-000.', 1;
+
+                IF EXISTS (SELECT 1 FROM jass.Tecnicos WHERE Codigo = @CodigoTecnico AND IdTecnico <> @IdTecnico)
+                    THROW 50008, N'Ese ID de técnico ya está registrado.', 1;
+
+                UPDATE jass.Tecnicos SET Codigo = @CodigoTecnico WHERE IdTecnico = @IdTecnico;
+            END
+        END
+        ELSE
             SET @IdTecnico = NULL;
 
         IF EXISTS (SELECT 1 FROM jass.Usuarios WHERE Correo = @Correo AND IdUsuario <> ISNULL(@IdUsuarioEdit, -1))

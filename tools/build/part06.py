@@ -540,12 +540,8 @@ def tecnicos():
 @solo(1)
 def tecnico_guardar():
     usuario = usuario_actual()
-    datos = request.form.to_dict()
-    numero = (datos.get("codigo_numero") or "").strip()
-    if numero:
-        datos["codigo"] = "TEC-" + numero.zfill(3)
     try:
-        STORE.save_tecnico(usuario, datos)
+        STORE.save_tecnico(usuario, request.form)
         flash("Técnico guardado correctamente.", "success")
     except ReglaError as exc:
         flash(str(exc), "danger")
@@ -646,8 +642,17 @@ def usuarios():
 @solo(1)
 def usuario_guardar():
     usuario = usuario_actual()
+    datos = request.form.to_dict()
+    id_usuario = datos.get("id_usuario") or ""
+    if id_usuario.isdigit():
+        actual = next((u for u in STORE.list_usuarios(usuario) if u["id_usuario"] == int(id_usuario)), None)
+        if actual and actual.get("id_tecnico"):
+            datos["id_tecnico"] = actual["id_tecnico"]
+    numero = (datos.get("codigo_numero") or "").strip()
+    if numero:
+        datos["codigo"] = "TEC-" + numero.zfill(3)
     try:
-        STORE.save_usuario(usuario, request.form)
+        STORE.save_usuario(usuario, datos)
         flash("Usuario guardado correctamente.", "success")
     except ReglaError as exc:
         flash(str(exc), "danger")

@@ -17,10 +17,7 @@
       <input type="hidden" name="id_tecnico" value="{{ editar.id_tecnico if editar else '' }}">
       <div>
         <label class="form-label" for="codigo_tecnico">ID de acceso</label>
-        <div class="jass-code-group">
-          <span class="jass-code-prefix">TEC-</span>
-          <input class="form-control jass-code-num" id="codigo_tecnico" name="codigo_numero" inputmode="numeric" maxlength="3" value="{{ editar.codigo[4:] if editar and editar.codigo else '' }}" placeholder="001" pattern="[0-9]{3}" title="Solo 3 números, por ejemplo 001" required>
-        </div>
+        <input class="form-control" id="codigo_tecnico" name="codigo" maxlength="20" value="{{ editar.codigo if editar else '' }}" placeholder="TEC-001" pattern="TEC-[0-9]{3}" required>
       </div>
       <div class="span-2">
         <label class="form-label" for="nombre_tecnico">Nombre</label>

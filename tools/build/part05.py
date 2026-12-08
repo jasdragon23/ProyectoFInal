@@ -392,14 +392,15 @@ class SqlServerStore:
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
         clave = (datos.get("clave") or "").strip()
         id_tecnico = int(datos.get("id_tecnico") or 0) or None
+        codigo = (datos.get("codigo") or "").strip().upper()
         if clave and len(clave) < 8:
             raise ReglaError("La contraseña debe tener al menos 8 caracteres.")
         hash_clave = generate_password_hash(clave) if clave else None
         self._exec_write(
             usuario,
             "SET NOCOUNT ON; DECLARE @id INT; EXEC jass.usp_GuardarUsuario @IdUsuarioEdit = ?, @Nombre = ?, @Correo = ?, "
-            "@ClaveHash = ?, @IdPerfil = ?, @IdTecnico = ?, @Activo = ?, @IdUsuarioSesion = ?, @IdUsuarioOut = @id OUTPUT; SELECT @id;",
-            (id_usuario, nombre, correo, hash_clave, id_perfil, id_tecnico, activo, usuario["id_usuario"]),
+            "@ClaveHash = ?, @IdPerfil = ?, @IdTecnico = ?, @CodigoTecnico = ?, @Activo = ?, @IdUsuarioSesion = ?, @IdUsuarioOut = @id OUTPUT; SELECT @id;",
+            (id_usuario, nombre, correo, hash_clave, id_perfil, id_tecnico, codigo or None, activo, usuario["id_usuario"]),
         )
 
     def registrar_cuenta(self, nombre, correo, clave):

@@ -304,19 +304,28 @@ class SqliteEscrituras(SqliteStore):
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
         clave = (datos.get("clave") or "").strip()
         id_tecnico = int(datos.get("id_tecnico") or 0) or None
+        codigo = (datos.get("codigo") or "").strip().upper()
         if "@" not in correo:
             raise ReglaError("El correo no tiene un formato válido.")
         if id_perfil == 3:
             with self._read() as con:
+                if id_tecnico is None:
+                    fila = con.execute(
+                        "SELECT id_tecnico FROM tecnicos WHERE lower(correo) = lower(?)",
+                        (correo,),
+                    ).fetchone()
+                    id_tecnico = fila["id_tecnico"] if fila else None
                 tecnico = con.execute(
-                    "SELECT id_tecnico, activo FROM tecnicos WHERE lower(correo) = lower(?)",
-                    (correo,),
+                    "SELECT id_tecnico, activo FROM tecnicos WHERE id_tecnico = ?",
+                    (id_tecnico or 0,),
                 ).fetchone()
             if not tecnico or not tecnico["activo"]:
-                raise ReglaError("Un usuario Técnico debe coincidir con el correo de un técnico activo.")
+                raise ReglaError("Un usuario Técnico debe estar ligado a un técnico activo.")
             id_tecnico = tecnico["id_tecnico"]
+            codigo = codigo_tecnico(codigo) if codigo else ""
         else:
             id_tecnico = None
+            codigo = ""
         if id_usuario == usuario["id_usuario"] and (id_perfil != 1 or activo == 0):
             raise ReglaError("No puede quitarse a sí mismo el perfil de administrador ni desactivarse.")
         with self._write(usuario["nombre"]) as con:
@@ -325,6 +334,13 @@ class SqliteEscrituras(SqliteStore):
                 (correo, id_usuario),
             ).fetchone():
                 raise ReglaError("El correo ya está registrado.")
+            if id_tecnico and codigo:
+                if con.execute(
+                    "SELECT 1 FROM tecnicos WHERE upper(codigo) = upper(?) AND id_tecnico <> ?",
+                    (codigo, id_tecnico),
+                ).fetchone():
+                    raise ReglaError("Ese ID de técnico ya está registrado.")
+                con.execute("UPDATE tecnicos SET codigo = ? WHERE id_tecnico = ?", (codigo, id_tecnico))
             if id_usuario:
                 actual = con.execute("SELECT * FROM usuarios WHERE id_usuario = ?", (id_usuario,)).fetchone()
                 if not actual:

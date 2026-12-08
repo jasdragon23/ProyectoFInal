@@ -1475,19 +1475,28 @@ class SqliteEscrituras(SqliteStore):
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
         clave = (datos.get("clave") or "").strip()
         id_tecnico = int(datos.get("id_tecnico") or 0) or None
+        codigo = (datos.get("codigo") or "").strip().upper()
         if "@" not in correo:
             raise ReglaError("El correo no tiene un formato válido.")
         if id_perfil == 3:
             with self._read() as con:
+                if id_tecnico is None:
+                    fila = con.execute(
+                        "SELECT id_tecnico FROM tecnicos WHERE lower(correo) = lower(?)",
+                        (correo,),
+                    ).fetchone()
+                    id_tecnico = fila["id_tecnico"] if fila else None
                 tecnico = con.execute(
-                    "SELECT id_tecnico, activo FROM tecnicos WHERE lower(correo) = lower(?)",
-                    (correo,),
+                    "SELECT id_tecnico, activo FROM tecnicos WHERE id_tecnico = ?",
+                    (id_tecnico or 0,),
                 ).fetchone()
             if not tecnico or not tecnico["activo"]:
-                raise ReglaError("Un usuario Técnico debe coincidir con el correo de un técnico activo.")
+                raise ReglaError("Un usuario Técnico debe estar ligado a un técnico activo.")
             id_tecnico = tecnico["id_tecnico"]
+            codigo = codigo_tecnico(codigo) if codigo else ""
         else:
             id_tecnico = None
+            codigo = ""
         if id_usuario == usuario["id_usuario"] and (id_perfil != 1 or activo == 0):
             raise ReglaError("No puede quitarse a sí mismo el perfil de administrador ni desactivarse.")
         with self._write(usuario["nombre"]) as con:
@@ -1496,6 +1505,13 @@ class SqliteEscrituras(SqliteStore):
                 (correo, id_usuario),
             ).fetchone():
                 raise ReglaError("El correo ya está registrado.")
+            if id_tecnico and codigo:
+                if con.execute(
+                    "SELECT 1 FROM tecnicos WHERE upper(codigo) = upper(?) AND id_tecnico <> ?",
+                    (codigo, id_tecnico),
+                ).fetchone():
+                    raise ReglaError("Ese ID de técnico ya está registrado.")
+                con.execute("UPDATE tecnicos SET codigo = ? WHERE id_tecnico = ?", (codigo, id_tecnico))
             if id_usuario:
                 actual = con.execute("SELECT * FROM usuarios WHERE id_usuario = ?", (id_usuario,)).fetchone()
                 if not actual:
@@ -1964,14 +1980,15 @@ class SqlServerStore:
         activo = 1 if str(datos.get("activo")) in ("1", "true", "on", "si", "sí") else 0
         clave = (datos.get("clave") or "").strip()
         id_tecnico = int(datos.get("id_tecnico") or 0) or None
+        codigo = (datos.get("codigo") or "").strip().upper()
         if clave and len(clave) < 8:
             raise ReglaError("La contraseña debe tener al menos 8 caracteres.")
         hash_clave = generate_password_hash(clave) if clave else None
         self._exec_write(
             usuario,
             "SET NOCOUNT ON; DECLARE @id INT; EXEC jass.usp_GuardarUsuario @IdUsuarioEdit = ?, @Nombre = ?, @Correo = ?, "
-            "@ClaveHash = ?, @IdPerfil = ?, @IdTecnico = ?, @Activo = ?, @IdUsuarioSesion = ?, @IdUsuarioOut = @id OUTPUT; SELECT @id;",
-            (id_usuario, nombre, correo, hash_clave, id_perfil, id_tecnico, activo, usuario["id_usuario"]),
+            "@ClaveHash = ?, @IdPerfil = ?, @IdTecnico = ?, @CodigoTecnico = ?, @Activo = ?, @IdUsuarioSesion = ?, @IdUsuarioOut = @id OUTPUT; SELECT @id;",
+            (id_usuario, nombre, correo, hash_clave, id_perfil, id_tecnico, codigo or None, activo, usuario["id_usuario"]),
         )
 
     def registrar_cuenta(self, nombre, correo, clave):
@@ -2537,12 +2554,8 @@ def tecnicos():
 @solo(1)
 def tecnico_guardar():
     usuario = usuario_actual()
-    datos = request.form.to_dict()
-    numero = (datos.get("codigo_numero") or "").strip()
-    if numero:
-        datos["codigo"] = "TEC-" + numero.zfill(3)
     try:
-        STORE.save_tecnico(usuario, datos)
+        STORE.save_tecnico(usuario, request.form)
         flash("Técnico guardado correctamente.", "success")
     except ReglaError as exc:
         flash(str(exc), "danger")
@@ -2643,8 +2656,17 @@ def usuarios():
 @solo(1)
 def usuario_guardar():
     usuario = usuario_actual()
+    datos = request.form.to_dict()
+    id_usuario = datos.get("id_usuario") or ""
+    if id_usuario.isdigit():
+        actual = next((u for u in STORE.list_usuarios(usuario) if u["id_usuario"] == int(id_usuario)), None)
+        if actual and actual.get("id_tecnico"):
+            datos["id_tecnico"] = actual["id_tecnico"]
+    numero = (datos.get("codigo_numero") or "").strip()
+    if numero:
+        datos["codigo"] = "TEC-" + numero.zfill(3)
     try:
-        STORE.save_usuario(usuario, request.form)
+        STORE.save_usuario(usuario, datos)
         flash("Usuario guardado correctamente.", "success")
     except ReglaError as exc:
         flash(str(exc), "danger")
