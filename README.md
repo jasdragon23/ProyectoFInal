@@ -2,7 +2,7 @@
 
 Sistema de mantenimiento industrial hecho con **Flask** y **SQL Server**, para la materia de Gestión de Bases de Datos.
 
-La documentación completa está en **[docs/Informe_Tecnico_ProyectoFInal.docx](docs/Informe_Tecnico_ProyectoFInal.docx)**.
+La documentación completa está en **[docs/Documentacion_Sistema_Mantenimiento.pdf](docs/Documentacion_Sistema_Mantenimiento.pdf)**.
 
 ## Ejecutar
 
